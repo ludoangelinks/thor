@@ -6,6 +6,13 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.4.1 — 2026-12-02
+
+- Arbre : sélection multiple (Ctrl+clic, Maj+clic pour une plage, Échap pour annuler) ; les menus « Icône » et
+  « Couleur » s'appliquent à tous les éléments sélectionnés. En recherche, la liste accepte aussi Ctrl et Maj.
+- Web : une URL complète saisie dans le champ hôte (`https://hôte:port/chemin`) est acceptée ; elle plantait
+  auparavant (« Invalid URI »). L'éditeur range le schéma, le port et le chemin dans leurs champs.
+
 ## 1.4.0 — 2026-12-02
 
 - Nouvelle icône de dossier (néon), utilisée par défaut pour tous les dossiers et proposée dans le choix d'icônes.
