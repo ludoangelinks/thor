@@ -43,19 +43,11 @@ public sealed partial class TreeNodeViewModel : ObservableObject
             {
                 folder.IsExpanded = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(Symbol));
-                OnPropertyChanged(nameof(Icon));
-                OnPropertyChanged(nameof(HasIcon));
             }
         }
     }
 
-    public NodeIconInfo? Icon => NodeIconCatalog.Resolve(Node);
-
-    public bool HasIcon => Icon is not null;
-
-    public SymbolRegular Symbol =>
-        NodeIconCatalog.DefaultSymbol((Node as SessionNode)?.Protocol, Node is FolderNode { IsExpanded: true });
+    public NodeIconInfo Icon => NodeIconCatalog.ResolveOrDefault(Node);
 
     /// <summary>Notifie l'interface que le nœud sous-jacent a changé (nom, couleur, favori…).</summary>
     public void Refresh()
@@ -64,8 +56,6 @@ public sealed partial class TreeNodeViewModel : ObservableObject
         OnPropertyChanged(nameof(Subtitle));
         OnPropertyChanged(nameof(ColorHex));
         OnPropertyChanged(nameof(IsFavorite));
-        OnPropertyChanged(nameof(Symbol));
         OnPropertyChanged(nameof(Icon));
-        OnPropertyChanged(nameof(HasIcon));
     }
 }

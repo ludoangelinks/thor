@@ -22,11 +22,11 @@ public sealed partial class SessionEditorViewModel : ObservableObject
     private string _name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowSsh), nameof(ShowRdp), nameof(ShowWeb), nameof(DefaultSymbol))]
+    [NotifyPropertyChangedFor(nameof(ShowSsh), nameof(ShowRdp), nameof(ShowWeb), nameof(PreviewIcon))]
     private ProtocolKind _protocol;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PreviewIcon), nameof(HasPreviewIcon))]
+    [NotifyPropertyChangedFor(nameof(PreviewIcon))]
     private NodeIconInfo _selectedIcon;
 
     private readonly string? _initialIcon;
@@ -126,11 +126,8 @@ public sealed partial class SessionEditorViewModel : ObservableObject
 
     public static IReadOnlyList<NodeIconInfo> IconChoices => NodeIconCatalog.Choices;
 
-    public NodeIconInfo? PreviewIcon => NodeIconCatalog.Find(SelectedIcon.Id);
-
-    public bool HasPreviewIcon => PreviewIcon is not null;
-
-    public Wpf.Ui.Controls.SymbolRegular DefaultSymbol => NodeIconCatalog.DefaultSymbol(IsFolder ? null : Protocol);
+    public NodeIconInfo PreviewIcon => NodeIconCatalog.Find(SelectedIcon.Id)
+        ?? NodeIconCatalog.DefaultFor(IsFolder ? null : Protocol, NodeIconCatalog.EffectivePort(_node));
 
     public bool Saved { get; private set; }
 

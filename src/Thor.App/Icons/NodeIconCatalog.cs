@@ -15,6 +15,7 @@ public static class NodeIconCatalog
 
     private static readonly (string Id, string Label)[] Definitions =
     [
+        ("folder", "Dossier"),
         ("server-windows", "Serveur Windows"),
         ("server-linux", "Serveur Linux"),
         ("server", "Serveur"),
@@ -73,22 +74,49 @@ public static class NodeIconCatalog
         return All.FirstOrDefault(i => string.Equals(i.Id, key, StringComparison.Ordinal));
     }
 
-    public static SymbolRegular DefaultSymbol(ProtocolKind? protocol, bool folderExpanded = false) => protocol switch
+    /// <summary>Icône sans choix explicite : dossier, sinon d'après le port effectif (22, 3389, 443), sinon le protocole.</summary>
+    public static NodeIconInfo DefaultFor(ProtocolKind? protocol, int? port)
     {
-        null => folderExpanded ? SymbolRegular.FolderOpen24 : SymbolRegular.Folder24,
-        ProtocolKind.Rdp => SymbolRegular.Desktop24,
-        ProtocolKind.Web => SymbolRegular.Globe24,
-        _ => SymbolRegular.WindowConsole20,
-    };
+        var id = protocol is null ? "folder" : port switch
+        {
+            22 => "terminal",
+            3389 => "server-windows",
+            443 => "website",
+            _ => protocol switch
+            {
+                ProtocolKind.Rdp => "server-windows",
+                ProtocolKind.Web => "website",
+                _ => "terminal",
+            },
+        };
+        return Find(id) ?? Default;
+    }
+
+    public static NodeIconInfo DefaultFor(TreeNode node) =>
+        node is SessionNode session ? DefaultFor(session.Protocol, EffectivePort(node)) : DefaultFor(null, null);
 
     public static NodeIconInfo? Resolve(TreeNode node) => Find(node.Icon);
+
+    public static NodeIconInfo ResolveOrDefault(TreeNode node) => Resolve(node) ?? DefaultFor(node);
+
+    public static int? EffectivePort(TreeNode? node)
+    {
+        for (; node is not null; node = node.Parent)
+        {
+            if (node.Settings.Port is { } port)
+            {
+                return port;
+            }
+        }
+        return null;
+    }
 
     private static NodeIconInfo LoadDefault()
     {
         var app = Application.Current;
-        var gear = Lookup<Geometry>(app, "NodeIcon.default");
-        var info = new NodeIconInfo("", DefaultLabel, gear, null, Lookup<Brush>(app, "NodeIconBrush"));
-        if (gear is not null)
+        var outline = Lookup<Geometry>(app, "NodeIcon.default");
+        var info = new NodeIconInfo("", DefaultLabel, outline, null, Lookup<Brush>(app, "NodeIconBrush"));
+        if (outline is not null)
         {
             _default = info;
         }

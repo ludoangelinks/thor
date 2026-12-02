@@ -6,6 +6,15 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.4.0 — 2026-12-02
+
+- Nouvelle icône de dossier (néon), utilisée par défaut pour tous les dossiers et proposée dans le choix d'icônes.
+- Icône par défaut des sessions sans icône choisie, d'après le port effectif : 22 → Terminal / console,
+  3389 → Serveur Windows, 443 → Site web ; à défaut, d'après le protocole (SSH, RDP, Web).
+- Import MobaXterm : le protocole vient du type de session, quelle que soit l'icône (types 0 SSH, 4 RDP,
+  11 navigateur) ; reprise de la clé privée SSH, du domaine et des options RDP ; fichiers Windows-1252 et valeurs
+  contenant « # » pris en charge.
+
 ## 1.3.0 — 2026-12-02
 
 - L'application s'appelle désormais Thor partout : titre, exe `Thor.exe`, données dans `%APPDATA%\Thor` et

@@ -63,10 +63,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Grid Width="24" Height="24" Margin="0,0,8,0" VerticalAlignment="Center">
                                 <ContentPresenter Content="{Binding PreviewIcon}" ContentTemplate="{StaticResource NodeIconGlyph}"
-                                                  TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                                  Visibility="{Binding HasPreviewIcon, Converter={StaticResource BoolToVis}}" />
-                                <ui:SymbolIcon Symbol="{Binding DefaultSymbol}" FontSize="22"
-                                               Visibility="{Binding HasPreviewIcon, Converter={StaticResource TrueToCollapsed}}" />
+                                                  TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             </Grid>
                             <TextBlock Text="{Binding SelectedIcon.Label}" VerticalAlignment="Center" Opacity="0.7" />
                         </StackPanel>
