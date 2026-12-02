@@ -6,6 +6,15 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.0 — 2026-12-02
+
+- Thèmes adoucis : le mode sombre passe au gris anthracite, le mode clair au blanc cassé ; le terminal suit.
+- Menu de l'onglet « Coller le presse-papiers en saisie clavier » : envoyé au terminal SSH, tapé caractère par
+  caractère dans RDP et Web (utile sur l'écran d'ouverture de session) ; la frappe s'arrête si Thor perd le
+  premier plan, et le texte n'est jamais journalisé.
+- Arbre : « Nouveau dossier à la racine » dans le menu des éléments, menu du clic droit dans le vide (session ou
+  dossier à la racine) ; un clic dans le vide ou hors de l'arbre annule la sélection.
+
 ## 1.4.1 — 2026-12-02
 
 - Arbre : sélection multiple (Ctrl+clic, Maj+clic pour une plage, Échap pour annuler) ; les menus « Icône » et
