@@ -6,6 +6,10 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.5 — 2026-12-02
+
+- Recherche : chaque résultat affiche, sous son nom, le dossier qui le contient (« Client › Site »).
+
 ## 1.5.4 — 2026-12-02
 
 - Onglets : le nom des onglets inactifs était presque invisible (même teinte que le fond) ; il suit désormais la

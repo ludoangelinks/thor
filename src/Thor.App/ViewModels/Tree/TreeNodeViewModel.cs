@@ -32,6 +32,21 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public string Subtitle => Node is SessionNode s ? s.Host : $"{Children.Count}";
 
+    /// <summary>Dossiers parents (hors racine), « Client › Site » ; vide à la racine. Affiché dans les résultats de recherche.</summary>
+    public string FolderPath
+    {
+        get
+        {
+            var names = new List<string>();
+            for (var folder = Node.Parent; folder?.Parent is not null; folder = folder.Parent)
+            {
+                names.Insert(0, folder.Name);
+            }
+
+            return string.Join(" › ", names);
+        }
+    }
+
     public string? ColorHex => Node.Settings.Color;
 
     public bool IsFavorite => Node is SessionNode { IsFavorite: true };

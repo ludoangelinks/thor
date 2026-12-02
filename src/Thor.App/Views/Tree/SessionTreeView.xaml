@@ -9,6 +9,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
         <conv:ColorStringToBrushConverter x:Key="ColorBrush" />
+        <conv:NullOrEmptyToCollapsedConverter x:Key="NullOrEmptyToCollapsed" />
 
         <DataTemplate x:Key="NodeRow">
             <DockPanel Height="24" LastChildFill="True">
@@ -37,6 +38,18 @@
                            TextTrimming="CharacterEllipsis"
                            Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
             </DockPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SearchRow">
+            <StackPanel>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NodeRow}" />
+                <StackPanel Orientation="Horizontal" Margin="21,-3,0,3"
+                            Visibility="{Binding FolderPath, Converter={StaticResource NullOrEmptyToCollapsed}}">
+                    <ui:SymbolIcon Symbol="Folder16" FontSize="11" Opacity="0.55" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding FolderPath}" FontSize="11" Opacity="0.55" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding FolderPath}" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
         </DataTemplate>
 
         <ContentControl x:Key="MenuIconGlyph" x:Shared="False" Width="16" Height="16" Content="{Binding}"
@@ -197,7 +210,7 @@
         </TreeView>
 
         <ListBox x:Name="FlatList" Grid.Row="1" ItemsSource="{Binding Search.Results}" ItemContainerStyle="{StaticResource FlatItemStyle}"
-                 ItemTemplate="{StaticResource NodeRow}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 ItemTemplate="{StaticResource SearchRow}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                  SelectionMode="Extended" SelectionChanged="OnFlatSelectionChanged" PreviewMouseLeftButtonDown="OnFlatLeftButtonDown"
                  VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
