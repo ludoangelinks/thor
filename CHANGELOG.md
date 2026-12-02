@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.1 — 2026-12-02
+
+- Thème : le passage clair/sombre s'applique aussi aux fenêtres déjà ouvertes (Paramètres restait sombre).
+- Création d'un dossier ou d'une session : champ « Emplacement » pour choisir la racine ou n'importe quel dossier
+  de l'arborescence.
+
 ## 1.5.0 — 2026-12-02
 
 - Thèmes adoucis : le mode sombre passe au gris anthracite, le mode clair au blanc cassé ; le terminal suit.
