@@ -9,3 +9,25 @@ artifacts/
 .claude/settings.local.json
 TestResults/
 *.log
+
+# Données MremoteLP et secrets : ne jamais publier (les fichiers de test déjà suivis ne sont pas concernés)
+sessions*.json
+!tests/**/sessions*.json
+settings.json
+*.dpapi
+backups/
+*.ppk
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+id_ecdsa*
+known_hosts
+*.mxtsessions
+!tests/**/*.mxtsessions
+confCons*.xml
+!tests/**/confCons*.xml
+.env
+.env.*
