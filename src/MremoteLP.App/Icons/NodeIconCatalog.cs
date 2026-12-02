@@ -6,60 +6,72 @@ using Wpf.Ui.Controls;
 
 namespace MremoteLP.App.Icons;
 
-public sealed record NodeIconInfo(
-    string Id,
-    string Label,
-    Geometry? Outline,
-    Geometry? OutlineAccent,
-    Geometry? Solid,
-    Geometry? SolidAccent,
-    Brush? Primary,
-    Brush? Secondary);
+public sealed record NodeIconInfo(string Id, string Label, Geometry? Outline, Geometry? Solid, Brush? Brush);
 
 /// <summary>Catalogue des icônes de nœuds définies dans Resources/NodeIcons.xaml.</summary>
 public static class NodeIconCatalog
 {
+    private const string DefaultLabel = "Par défaut";
+
     private static readonly (string Id, string Label)[] Definitions =
     [
-        ("server", "Serveur"),
-        ("server-linux", "Linux"),
         ("server-windows", "Serveur Windows"),
-        ("switch", "Switch"),
-        ("firewall", "Pare-feu"),
-        ("router", "Routeur"),
+        ("server-linux", "Serveur Linux"),
+        ("server", "Serveur"),
         ("workstation", "Poste de travail"),
-        ("remote-desktop", "Bureau à distance"),
-        ("cloud", "Cloud"),
-        ("database", "Base de données"),
-        ("iot", "IoT / objet connecté"),
+        ("desktop", "Poste de travail (tour)"),
         ("laptop", "Portable"),
+        ("firewall", "Pare-feu"),
+        ("switch", "Switch"),
+        ("router", "Routeur"),
         ("wifi-ap", "Point d'accès Wi-Fi"),
+        ("wifi", "Wi-Fi"),
         ("network", "Équipement réseau"),
         ("website", "Site web"),
-        ("storage", "Stockage / NAS"),
+        ("website-page", "Site web (page)"),
+        ("database", "Base de données"),
+        ("storage", "Stockage"),
+        ("nas", "NAS"),
         ("hypervisor", "Hyperviseur"),
         ("virtual-machine", "Machine virtuelle"),
         ("container", "Conteneur"),
+        ("cloud", "Cloud"),
         ("printer", "Imprimante"),
         ("phone", "Téléphone IP"),
-        ("camera", "Caméra"),
+        ("camera", "Caméra Wi-Fi"),
+        ("camera-dome", "Caméra dôme"),
         ("ups", "Onduleur"),
         ("terminal", "Terminal / console"),
         ("building", "Site / bâtiment"),
         ("mobile", "Smartphone / tablette"),
     ];
 
+    private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
+    {
+        ["remote-desktop"] = "workstation",
+        ["iot"] = "network",
+    };
+
     private static IReadOnlyList<NodeIconInfo>? _all;
     private static IReadOnlyList<NodeIconInfo>? _choices;
+    private static NodeIconInfo? _default;
 
-    public static NodeIconInfo Default { get; } = new("", "Par défaut", null, null, null, null, null, null);
+    public static NodeIconInfo Default => _default ?? LoadDefault();
 
     public static IReadOnlyList<NodeIconInfo> All => _all is { Count: > 0 } all ? all : _all = Load();
 
     public static IReadOnlyList<NodeIconInfo> Choices => _choices is { Count: > 1 } c ? c : _choices = [Default, .. All];
 
-    public static NodeIconInfo? Find(string? id) =>
-        string.IsNullOrEmpty(id) ? null : All.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.Ordinal));
+    public static NodeIconInfo? Find(string? id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return null;
+        }
+
+        var key = Aliases.TryGetValue(id, out var alias) ? alias : id;
+        return All.FirstOrDefault(i => string.Equals(i.Id, key, StringComparison.Ordinal));
+    }
 
     public static SymbolRegular DefaultSymbol(ProtocolKind? protocol, bool folderExpanded = false) => protocol switch
     {
@@ -71,29 +83,33 @@ public static class NodeIconCatalog
 
     public static NodeIconInfo? Resolve(TreeNode node) => Find(node.Icon);
 
+    private static NodeIconInfo LoadDefault()
+    {
+        var app = Application.Current;
+        var gear = Lookup<Geometry>(app, "NodeIcon.default");
+        var info = new NodeIconInfo("", DefaultLabel, gear, null, Lookup<Brush>(app, "NodeIconBrush"));
+        if (gear is not null)
+        {
+            _default = info;
+        }
+        return info;
+    }
+
     private static IReadOnlyList<NodeIconInfo> Load()
     {
         var app = Application.Current;
+        var brush = Lookup<Brush>(app, "NodeIconBrush");
         var list = new List<NodeIconInfo>(Definitions.Length);
         foreach (var (id, label) in Definitions)
         {
             var outline = Lookup<Geometry>(app, "NodeIcon." + id);
-            var solid = Lookup<Geometry>(app, "NodeIconSolid." + id);
-            if (outline is null && solid is null)
+            if (outline is null)
             {
                 AppLog.Warn($"Icône de nœud introuvable : NodeIcon.{id}");
                 continue;
             }
 
-            list.Add(new NodeIconInfo(
-                id,
-                label,
-                outline,
-                Lookup<Geometry>(app, "NodeIconAccent." + id),
-                solid,
-                Lookup<Geometry>(app, "NodeIconSolidAccent." + id),
-                Lookup<Brush>(app, "NodeIconBrush." + id) ?? Lookup<Brush>(app, "NodeIconBrush"),
-                Lookup<Brush>(app, "NodeIconAccentBrush." + id) ?? Lookup<Brush>(app, "NodeIconAccentBrush")));
+            list.Add(new NodeIconInfo(id, label, outline, Lookup<Geometry>(app, "NodeIconSolid." + id), brush));
         }
         return list;
     }

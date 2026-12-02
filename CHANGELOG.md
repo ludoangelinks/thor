@@ -5,6 +5,15 @@ paramètres, et visible dans les propriétés de `MremoteLP.exe` (onglet Détail
 Avant de partager un exe : `.\build.ps1 -Bump patch` (correctif), `-Bump minor` (fonctionnalité) ou `-Bump major`,
 puis ajouter une section ci-dessous et créer le tag git `vX.Y.Z`.
 
+## 1.1.0 — 2026-12-02
+
+- Nouveau pack de 29 icônes de nœuds au trait fin, dégradé bleu → turquoise → or avec halo : serveurs Windows/Linux,
+  postes (écran, tour, portable), pare-feu, switch, routeur, Wi-Fi, réseau, sites web, base de données, stockage, NAS,
+  hyperviseur, VM, conteneur, cloud, imprimante, téléphone IP, caméras, onduleur, terminal, bâtiment, mobile.
+- L'éditeur affiche des engrenages pour « Par défaut » ; l'arborescence garde les symboles par protocole quand aucune
+  icône n'est choisie.
+- Les anciennes icônes « Bureau à distance » et « IoT » sont remplacées par « Poste de travail » et « Équipement réseau ».
+
 ## 1.0.0 — 2026-12-02
 
 Première version suivie.
