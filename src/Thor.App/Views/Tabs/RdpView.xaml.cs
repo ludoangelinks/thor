@@ -25,12 +25,14 @@ public partial class RdpView : UserControl
             {
                 old.PropertyChanged -= OnTabChanged;
                 old.Closed -= OnTabClosed;
+                old.ContentFocusRequested -= OnFocusRequested;
             }
 
             if (e.NewValue is RdpTabViewModel now)
             {
                 now.PropertyChanged += OnTabChanged;
                 now.Closed += OnTabClosed;
+                now.ContentFocusRequested += OnFocusRequested;
             }
         };
     }
@@ -119,6 +121,15 @@ public partial class RdpView : UserControl
         {
             var show = !tab.HostHidden && tab.State == Thor.Protocols.ConnectionState.Connected;
             _host.Visibility = show ? Visibility.Visible : Visibility.Hidden;
+        }
+    }
+
+    private void OnFocusRequested(object? sender, EventArgs e)
+    {
+        if (_host is not null && Tab is { } tab)
+        {
+            _host.Focus();
+            tab.Rdp.HostControl.Focus();
         }
     }
 

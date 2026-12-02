@@ -33,6 +33,8 @@
                                   IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
                         <MenuItem Header="Ouvrir SFTP" Click="OnOpenSftp"
                                   IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Ssh}" />
+                        <MenuItem Header="Coller le presse-papiers en saisie clavier" Click="OnTypeClipboard"
+                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
                         <Separator />
                         <MenuItem Header="Fermer" Click="OnClose" InputGestureText="Ctrl+W" />
                     </ContextMenu>

@@ -121,6 +121,22 @@ public sealed partial class SessionTreeViewModel : ObservableObject
 
     public Task NewFolderAsync() => Guard(() => Shell.NewFolderAsync(TargetFolder()));
 
+    public Task NewSessionAtRootAsync() => Guard(() => Shell.NewSessionAsync(_store.Document.Root));
+
+    public Task NewFolderAtRootAsync() => Guard(() => Shell.NewFolderAsync(_store.Document.Root));
+
+    /// <summary>Plus de nœud courant : « Nouveau dossier » de la barre d'outils vise alors la racine.</summary>
+    public void ClearSelected()
+    {
+        if (Selected is not null)
+        {
+            Selected.IsSelected = false;
+        }
+
+        Selected = null;
+        ClearMultiSelection();
+    }
+
     public Task DuplicateAsync(TreeNodeViewModel? node) => Guard(async () =>
     {
         if (node?.Node is not SessionNode session)

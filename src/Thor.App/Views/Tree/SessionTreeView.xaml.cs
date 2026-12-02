@@ -91,7 +91,7 @@ public partial class SessionTreeView : UserControl
         {
             if (!IsInside<ScrollBar>(source))
             {
-                Vm.ClearMultiSelection();
+                Vm.ClearSelected();
             }
             return;
         }
@@ -230,6 +230,10 @@ public partial class SessionTreeView : UserControl
     private void OnMenuNewSession(object sender, RoutedEventArgs e) => _ = Vm.NewSessionAsync();
 
     private void OnMenuNewFolder(object sender, RoutedEventArgs e) => _ = Vm.NewFolderAsync();
+
+    private void OnMenuNewSessionAtRoot(object sender, RoutedEventArgs e) => _ = Vm.NewSessionAtRootAsync();
+
+    private void OnMenuNewFolderAtRoot(object sender, RoutedEventArgs e) => _ = Vm.NewFolderAtRootAsync();
 
     private void OnMenuDelete(object sender, RoutedEventArgs e) => _ = Vm.DeleteAsync(Vm.Selected);
 }

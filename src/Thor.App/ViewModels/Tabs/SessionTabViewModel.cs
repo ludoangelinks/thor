@@ -82,6 +82,11 @@ public abstract partial class SessionTabViewModel : ObservableObject, ISessionTa
     /// <summary>Levée sur le thread UI quand l'onglet est fermé.</summary>
     public event EventHandler? Closed;
 
+    /// <summary>Demande à la vue de donner le focus clavier à son contenu (RDP, page web).</summary>
+    public event EventHandler? ContentFocusRequested;
+
+    public void RequestContentFocus() => ContentFocusRequested?.Invoke(this, EventArgs.Empty);
+
     public bool IsConnecting => State == ConnectionState.Connecting;
 
     partial void OnStateChanged(ConnectionState value) => OnPropertyChanged(nameof(IsConnecting));

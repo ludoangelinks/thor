@@ -68,8 +68,14 @@
             <Separator />
             <MenuItem Header="Nouvelle session" Click="OnMenuNewSession" />
             <MenuItem Header="Nouveau dossier" Click="OnMenuNewFolder" />
+            <MenuItem Header="Nouveau dossier à la racine" Click="OnMenuNewFolderAtRoot" />
             <Separator />
             <MenuItem Header="Supprimer (Suppr)" Click="OnMenuDelete" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="RootMenu" x:Shared="False">
+            <MenuItem Header="Nouvelle session à la racine" Click="OnMenuNewSessionAtRoot" />
+            <MenuItem Header="Nouveau dossier à la racine" Click="OnMenuNewFolderAtRoot" />
         </ContextMenu>
 
         <Style x:Key="ChevronToggle" TargetType="ToggleButton">
@@ -181,7 +187,8 @@
                   ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
                   Visibility="{Binding Search.IsActive, Converter={StaticResource TrueToCollapsed}}"
                   SelectedItemChanged="OnTreeSelectedItemChanged" MouseDoubleClick="OnDoubleClick"
-                  PreviewMouseRightButtonDown="OnRightButtonDown" PreviewMouseLeftButtonDown="OnTreeLeftButtonDown">
+                  PreviewMouseRightButtonDown="OnRightButtonDown" PreviewMouseLeftButtonDown="OnTreeLeftButtonDown"
+                  ContextMenu="{StaticResource RootMenu}">
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                     <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NodeRow}" />

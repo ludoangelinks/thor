@@ -94,6 +94,39 @@ public partial class TabHostView : UserControl
         }
     }
 
+    private void OnTypeClipboard(object sender, RoutedEventArgs e)
+    {
+        if (TabOf(sender) is { } tab)
+        {
+            Run(() => TypeClipboardAsync(tab));
+        }
+    }
+
+    // Le contenu du presse-papiers peut être un mot de passe : jamais journalisé.
+    private async Task TypeClipboardAsync(SessionTabViewModel tab)
+    {
+        var text = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
+        if (text.Length == 0 || tab.State != Thor.Protocols.ConnectionState.Connected)
+        {
+            return;
+        }
+
+        _service.Activate(tab);
+        if (tab is TerminalTabViewModel terminal)
+        {
+            await terminal.SendTextAsync(text.Replace("\r\n", "\r").Replace('\n', '\r'), false);
+            return;
+        }
+
+        await Task.Delay(250);
+        tab.RequestContentFocus();
+        await Task.Delay(150);
+        if (!await KeystrokeTyper.TypeAsync(text))
+        {
+            AppLog.Warn("Saisie du presse-papiers interrompue (fenêtre Thor quittée)");
+        }
+    }
+
     private void OnClose(object sender, RoutedEventArgs e)
     {
         if (TabOf(sender) is { } tab)

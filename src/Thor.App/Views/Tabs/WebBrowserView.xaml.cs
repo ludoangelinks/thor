@@ -49,6 +49,7 @@ public partial class WebBrowserView : UserControl
             await web.EnsureCoreWebView2Async(env);
             _web = web;
             tab.PropertyChanged += OnTabChanged;
+            tab.ContentFocusRequested += OnFocusRequested;
             if (!tab.IsPopup)
             {
                 await tab.StartAsync();
@@ -82,12 +83,15 @@ public partial class WebBrowserView : UserControl
         ContentHost.Children.Add(_missing);
     }
 
+    private void OnFocusRequested(object? sender, EventArgs e) => _web?.Focus();
+
     private void Release()
     {
         if (Tab is { } tab)
         {
             tab.PropertyChanged -= OnTabChanged;
             tab.Web.CertificateRejected -= OnCertificateRejected;
+            tab.ContentFocusRequested -= OnFocusRequested;
         }
 
         _attached = false;
