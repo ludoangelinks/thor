@@ -138,6 +138,12 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                                 <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
                             </Trigger>
+                            <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -175,7 +181,7 @@
                   ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
                   Visibility="{Binding Search.IsActive, Converter={StaticResource TrueToCollapsed}}"
                   SelectedItemChanged="OnTreeSelectedItemChanged" MouseDoubleClick="OnDoubleClick"
-                  PreviewMouseRightButtonDown="OnRightButtonDown">
+                  PreviewMouseRightButtonDown="OnRightButtonDown" PreviewMouseLeftButtonDown="OnTreeLeftButtonDown">
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                     <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NodeRow}" />
@@ -185,6 +191,7 @@
 
         <ListBox x:Name="FlatList" Grid.Row="1" ItemsSource="{Binding Search.Results}" ItemContainerStyle="{StaticResource FlatItemStyle}"
                  ItemTemplate="{StaticResource NodeRow}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 SelectionMode="Extended" SelectionChanged="OnFlatSelectionChanged"
                  VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
                  Visibility="{Binding Search.IsActive, Converter={StaticResource BoolToVis}}"

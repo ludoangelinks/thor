@@ -182,25 +182,35 @@ public sealed partial class SessionTreeViewModel : ObservableObject
 
     public Task SetColorAsync(TreeNodeViewModel? node, string? hex) => Guard(async () =>
     {
-        if (node is null)
+        var targets = Targets(node);
+        if (targets.Count == 0)
         {
             return;
         }
 
-        node.Node.Settings.Color = string.IsNullOrEmpty(hex) ? null : hex;
-        node.Refresh();
+        foreach (var target in targets)
+        {
+            target.Node.Settings.Color = string.IsNullOrEmpty(hex) ? null : hex;
+            target.Refresh();
+        }
+
         await Saver.SaveAsync();
     });
 
     public Task SetIconAsync(TreeNodeViewModel? node, string? iconId) => Guard(async () =>
     {
-        if (node is null)
+        var targets = Targets(node);
+        if (targets.Count == 0)
         {
             return;
         }
 
-        node.Node.Icon = string.IsNullOrEmpty(iconId) ? null : iconId;
-        node.Refresh();
+        foreach (var target in targets)
+        {
+            target.Node.Icon = string.IsNullOrEmpty(iconId) ? null : iconId;
+            target.Refresh();
+        }
+
         Search.Update();
         await Saver.SaveAsync();
     });
@@ -217,6 +227,72 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         Rebuild();
         Reveal(node.Id);
     });
+
+    public IReadOnlyList<TreeNodeViewModel> MultiSelection => _map.Values.Where(n => n.IsMultiSelected).ToList();
+
+    public void ClearMultiSelection()
+    {
+        foreach (var node in _map.Values)
+        {
+            node.IsMultiSelected = false;
+        }
+    }
+
+    /// <summary>Ctrl+clic : ajoute ou retire un nœud ; la sélection courante entre dans la sélection multiple au premier ajout.</summary>
+    public void ToggleMultiSelection(TreeNodeViewModel node)
+    {
+        if (Selected is { } current && current != node && MultiSelection.Count == 0)
+        {
+            current.IsMultiSelected = true;
+        }
+
+        node.IsMultiSelected = !node.IsMultiSelected;
+    }
+
+    /// <summary>Maj+clic : sélectionne les nœuds visibles entre la sélection courante et le nœud cliqué.</summary>
+    public void SelectRange(TreeNodeViewModel node)
+    {
+        var visible = VisibleNodes(Roots).ToList();
+        var from = Selected is null ? -1 : visible.IndexOf(Selected);
+        var to = visible.IndexOf(node);
+        ClearMultiSelection();
+        if (from < 0 || to < 0)
+        {
+            node.IsMultiSelected = true;
+            return;
+        }
+
+        for (var i = Math.Min(from, to); i <= Math.Max(from, to); i++)
+        {
+            visible[i].IsMultiSelected = true;
+        }
+    }
+
+    private static IEnumerable<TreeNodeViewModel> VisibleNodes(IEnumerable<TreeNodeViewModel> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            yield return node;
+            if (node.IsExpanded)
+            {
+                foreach (var child in VisibleNodes(node.Children))
+                {
+                    yield return child;
+                }
+            }
+        }
+    }
+
+    private IReadOnlyList<TreeNodeViewModel> Targets(TreeNodeViewModel? node)
+    {
+        var multi = MultiSelection;
+        if (multi.Count > 0 && (node is null || multi.Contains(node)))
+        {
+            return multi;
+        }
+
+        return node is null ? [] : [node];
+    }
 
     private static int CountDescendants(FolderNode folder) =>
         folder.Children.Sum(c => c is FolderNode f ? 1 + CountDescendants(f) : 1);

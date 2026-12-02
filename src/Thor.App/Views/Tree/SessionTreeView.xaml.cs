@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Thor.App.ViewModels.Tree;
 
 namespace Thor.App.Views.Tree;
@@ -28,6 +30,56 @@ public partial class SessionTreeView : UserControl
     private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         Vm.Selected = e.NewValue as TreeNodeViewModel;
 
+    private void OnTreeLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source || TreeDragDropHandler.NodeAt(source) is not { } node)
+        {
+            return;
+        }
+
+        switch (Keyboard.Modifiers)
+        {
+            case ModifierKeys.Control:
+                Vm.ToggleMultiSelection(node);
+                e.Handled = true;
+                break;
+            case ModifierKeys.Shift:
+                Vm.SelectRange(node);
+                e.Handled = true;
+                break;
+            default:
+                if (!IsInside<ToggleButton>(source))
+                {
+                    Vm.ClearMultiSelection();
+                }
+                break;
+        }
+    }
+
+    private void OnFlatSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        Vm.ClearMultiSelection();
+        if (FlatList.SelectedItems.Count > 1)
+        {
+            foreach (TreeNodeViewModel node in FlatList.SelectedItems)
+            {
+                node.IsMultiSelected = true;
+            }
+        }
+    }
+
+    private static bool IsInside<T>(DependencyObject? source) where T : DependencyObject
+    {
+        for (; source is not null and not TreeViewItem; source = VisualTreeHelper.GetParent(source))
+        {
+            if (source is T)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void OnDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is { IsFolder: false } node)
@@ -41,6 +93,17 @@ public partial class SessionTreeView : UserControl
     {
         if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is { } node)
         {
+            if (node.IsMultiSelected && sender == FlatList)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (!node.IsMultiSelected)
+            {
+                Vm.ClearMultiSelection();
+            }
+
             node.IsSelected = true;
             Vm.Selected = node;
         }
@@ -64,6 +127,9 @@ public partial class SessionTreeView : UserControl
         var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
         switch (e.Key)
         {
+            case Key.Escape when Vm.MultiSelection.Count > 0:
+                Vm.ClearMultiSelection();
+                break;
             case Key.Enter when node is { IsFolder: false }:
                 _ = Vm.ConnectAsync(node);
                 break;

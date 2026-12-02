@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Thor.App.Icons;
 using Thor.Core.Model;
-using Wpf.Ui.Controls;
 
 namespace Thor.App.ViewModels.Tree;
 
@@ -11,6 +10,9 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
+
+    [ObservableProperty]
+    private bool _isMultiSelected;
 
     public TreeNodeViewModel(TreeNode node, TreeNodeViewModel? parent)
     {
