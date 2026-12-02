@@ -1,4 +1,4 @@
-<Project>
+﻿<Project>
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -7,8 +7,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
     <Deterministic>true</Deterministic>
-    <!-- Version unique de l'application : à incrémenter avant chaque exe partagé (build.ps1 -Bump patch|minor|major). -->
-    <Version>1.1.1</Version>
+    <!-- Version unique de l'application : Ã  incrÃ©menter avant chaque exe partagÃ© (build.ps1 -Bump patch|minor|major). -->
+    <Version>1.2.0</Version>
     <Product>MremoteLP</Product>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
