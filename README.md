@@ -1,4 +1,4 @@
-# MremoteLP
+# Thor
 
 Gestionnaire de connexions SSH / RDP / Web / SFTP pour Windows (WPF, .NET 10), dans l'esprit de mRemoteNG et MobaXterm.
 
@@ -32,14 +32,14 @@ Les assemblies `lib\MSTSCLib.dll` et `lib\AxMSTSCLib.dll` (équivalent tlbimp/ax
 
 | Donnée | Emplacement |
 |---|---|
-| Sessions | `%APPDATA%\MremoteLP\sessions.json` (chemin configurable dans Paramètres, y compris un partage réseau) |
-| Paramètres | `%APPDATA%\MremoteLP\settings.json` |
-| Sauvegardes (10 conservées) | `%APPDATA%\MremoteLP\backups\` |
-| Clé mémorisée (DPAPI) | `%APPDATA%\MremoteLP\masterkey.dpapi` |
-| Surcharge des types MobaXterm | `%APPDATA%\MremoteLP\mobaxterm-types.json` |
-| Logs quotidiens | `%LOCALAPPDATA%\MremoteLP\logs\app-yyyyMMdd.log` (jamais de secret) |
-| Données WebView2 | `%LOCALAPPDATA%\MremoteLP\WebView2` |
-| Fichiers temporaires | `%TEMP%\MremoteLP` |
+| Sessions | `%APPDATA%\Thor\sessions.json` (chemin configurable dans Paramètres, y compris un partage réseau) |
+| Paramètres | `%APPDATA%\Thor\settings.json` |
+| Sauvegardes (10 conservées) | `%APPDATA%\Thor\backups\` |
+| Clé mémorisée (DPAPI) | `%APPDATA%\Thor\masterkey.dpapi` |
+| Surcharge des types MobaXterm | `%APPDATA%\Thor\mobaxterm-types.json` |
+| Logs quotidiens | `%LOCALAPPDATA%\Thor\logs\app-yyyyMMdd.log` (jamais de secret) |
+| Données WebView2 | `%LOCALAPPDATA%\Thor\WebView2` |
+| Fichiers temporaires | `%TEMP%\Thor` |
 
 ## Mot de passe maître
 
@@ -73,7 +73,7 @@ Dans le terminal, ces raccourcis sont relayés à l'application plutôt que tran
 ## Import
 
 - mRemoteNG (`confCons.xml`) : mots de passe importés (moteur AES-GCM et ancien format CBC, fichier protégé ou chiffré), re-chiffrés immédiatement.
-- MobaXterm (`.ini`, `.mxtsessions`) : sans les mots de passe. Les codes de type (109 SSH, 91 RDP, 151 navigateur) sont à valider sur des fichiers réels ; les entrées non validées génèrent un avertissement. Surcharge possible via `%APPDATA%\MremoteLP\mobaxterm-types.json` :
+- MobaXterm (`.ini`, `.mxtsessions`) : sans les mots de passe. Les codes de type (109 SSH, 91 RDP, 151 navigateur) sont à valider sur des fichiers réels ; les entrées non validées génèrent un avertissement. Surcharge possible via `%APPDATA%\Thor\mobaxterm-types.json` :
 
 ```json
 [{"code":109,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"SSH","validated":true}]
@@ -116,4 +116,4 @@ Pour un test SSH local rapide : activer le serveur OpenSSH de Windows (Paramètr
 
 ## Limites connues
 
-- Codes de type MobaXterm (109 = SSH, 91 = RDP, 151 = navigateur) non validés sur de vrais fichiers : surcharge possible dans `%APPDATA%\MremoteLP\mobaxterm-types.json`.
+- Codes de type MobaXterm (109 = SSH, 91 = RDP, 151 = navigateur) non validés sur de vrais fichiers : surcharge possible dans `%APPDATA%\Thor\mobaxterm-types.json`.

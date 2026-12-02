@@ -6,6 +6,18 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.3.0 — 2026-12-02
+
+- L'application s'appelle désormais Thor partout : titre, exe `Thor.exe`, données dans `%APPDATA%\Thor` et
+  `%LOCALAPPDATA%\Thor`.
+- SSH et RDP : l'hôte est testé (5 s) avant de demander les identifiants ; un hôte injoignable affiche directement
+  l'erreur avec « Reconnecter ».
+- RDP : plus de fenêtre « Sécurité Windows » ; les identifiants sont demandés par Thor, et redemandés (3 essais) en
+  cas d'identifiant ou de mot de passe refusé.
+- Import mRemoteNG : les paramètres des dossiers (port, résolution, couleurs, NLA, redirections, console) sont
+  importés et hérités par les sessions.
+- Accessibilité : les boutons-icônes ont un nom lisible par le Narrateur.
+
 ## 1.2.2 — 2026-12-02
 
 - L'exécutable s'appelle désormais `Thor.exe`. Une copie installée sous le nom `MremoteLP.exe` continue de se mettre

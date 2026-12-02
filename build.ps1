@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Publie MremoteLP en exécutable unique (win-x64, autonome) dans dist\Thor.exe.
+  Publie Thor en exécutable unique (win-x64, autonome) dans dist\Thor.exe.
   -Bump patch|minor|major incrémente <Version> de Directory.Build.props avant la publication.
 .NOTES
-  -Release publie ensuite la release GitHub (tag vX.Y.Z, assets Thor.exe et MremoteLP.exe pour les 1.2.x, notes extraites de CHANGELOG.md).
+  -Release publie ensuite la release GitHub (tag vX.Y.Z, asset Thor.exe, notes extraites de CHANGELOG.md).
   Codes de sortie : 0 OK, 1 dotnet introuvable, 2 tests KO, 3 publish KO, 4 exe absent,
   5 gh absent ou non authentifie, 6 section CHANGELOG introuvable ou vide,
   7 tag/release existant ou echec git push / gh release create.
@@ -40,13 +40,10 @@ if (-not $dotnet) {
     exit 1
 }
 
-$testProject = Join-Path $root 'tests\MremoteLP.Tests\MremoteLP.Tests.csproj'
-$appProject  = Join-Path $root 'src\MremoteLP.App\MremoteLP.App.csproj'
+$testProject = Join-Path $root 'tests\Thor.Tests\Thor.Tests.csproj'
+$appProject  = Join-Path $root 'src\Thor.App\Thor.App.csproj'
 $dist        = Join-Path $root 'dist'
-$builtExe    = Join-Path $dist 'MremoteLP.exe'
 $exe         = Join-Path $dist 'Thor.exe'
-# Nom de l'asset attendu par les versions 1.2.x (MremoteLP.exe) : publié en plus de Thor.exe pour qu'elles se mettent à jour.
-$legacyAsset = 'MremoteLP.exe'
 
 $testArgs = @('test', $testProject, '-c', $Configuration)
 $publishArgs = @(
@@ -97,10 +94,10 @@ if ($Release -and (Get-Command git -ErrorAction SilentlyContinue)) {
         }
         if ($dirty.Count -gt 0) {
             if ($DryRun) {
-                Write-Host "[DryRun] git add Directory.Build.props CHANGELOG.md ; git commit -m `"MremoteLP $version`""
+                Write-Host "[DryRun] git add Directory.Build.props CHANGELOG.md ; git commit -m `"Thor $version`""
             } else {
                 & git -C $root add -- $releaseFiles
-                & git -C $root commit -q -m "MremoteLP $version"
+                & git -C $root commit -q -m "Thor $version"
                 if ($LASTEXITCODE -ne 0) { Write-Host "Commit de la version $version impossible." -ForegroundColor Red; exit 7 }
                 & git -C $root push origin HEAD
                 if ($LASTEXITCODE -ne 0) { Write-Host "git push de la branche a échoué." -ForegroundColor Red; exit 7 }
@@ -137,7 +134,7 @@ function Publish-GitHubRelease {
         Write-Host "Section '## $version' introuvable ou vide dans CHANGELOG.md" -ForegroundColor Red
         exit 6
     }
-    $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) ("mremotelp-notes-$version.md")
+    $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) ("thor-notes-$version.md")
     [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))
     if ($Simulate) {
         Write-Host "[DryRun] Notes de la release $tag :"
@@ -187,9 +184,9 @@ function Publish-GitHubRelease {
         $ErrorActionPreference = $prev
         if (-not $tagExists) {
             if ($Simulate) {
-                Write-Host "[DryRun] git -C `"$root`" tag -a $tag -m `"MremoteLP $version`""
+                Write-Host "[DryRun] git -C `"$root`" tag -a $tag -m `"Thor $version`""
             } else {
-                & git -C $root tag -a $tag -m "MremoteLP $version"
+                & git -C $root tag -a $tag -m "Thor $version"
                 if ($LASTEXITCODE -ne 0) { Write-Host "git tag $tag a échoué." -ForegroundColor Red; exit 7 }
             }
         }
@@ -203,18 +200,12 @@ function Publish-GitHubRelease {
         Write-Host "${prefix}Pas de dépôt git : gh créera le tag $tag."
     }
 
-    $legacyDir = Join-Path ([IO.Path]::GetTempPath()) "thor-release-$version"
-    $legacyExe = Join-Path $legacyDir $legacyAsset
     if ($Simulate) {
-        Write-Host "[DryRun] copie $exe -> $legacyExe"
-        Write-Host "[DryRun] gh release create $tag `"$exe`" `"$legacyExe`" --repo $Repo --title `"Thor $version`" --notes-file `"$notesFile`" --latest"
+        Write-Host "[DryRun] gh release create $tag `"$exe`" --repo $Repo --title `"Thor $version`" --notes-file `"$notesFile`" --latest"
         return
     }
-    New-Item -ItemType Directory -Force -Path $legacyDir | Out-Null
-    Copy-Item -LiteralPath $exe -Destination $legacyExe -Force
-    & gh release create $tag $exe $legacyExe --repo $Repo --title "Thor $version" --notes-file $notesFile --latest
+    & gh release create $tag $exe --repo $Repo --title "Thor $version" --notes-file $notesFile --latest
     $releaseExit = $LASTEXITCODE
-    Remove-Item -LiteralPath $legacyDir -Recurse -Force -ErrorAction SilentlyContinue
     if ($releaseExit -ne 0) {
         Write-Host "gh release create $tag a échoué." -ForegroundColor Red
         exit 7
@@ -248,11 +239,10 @@ if ($LASTEXITCODE -ne 0) {
     exit 3
 }
 
-if (-not (Test-Path -LiteralPath $builtExe)) {
-    Write-Error "Fichier attendu absent : $builtExe"
+if (-not (Test-Path -LiteralPath $exe)) {
+    Write-Error "Fichier attendu absent : $exe"
     exit 4
 }
-Move-Item -LiteralPath $builtExe -Destination $exe -Force
 
 $size = [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)
 Write-Host "OK : $exe ($size Mio) - version $version"

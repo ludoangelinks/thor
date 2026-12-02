@@ -1,0 +1,80 @@
+<ui:FluentWindow x:Class="Thor.App.Views.Import.ImportWizardWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:conv="clr-namespace:Thor.App.Converters"
+                 Title="Importer des sessions" Width="720" Height="560" MinWidth="560" MinHeight="420"
+                 WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True">
+    <ui:FluentWindow.Resources>
+        <conv:StepVisibilityConverter x:Key="StepVis" />
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </ui:FluentWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="Importer des sessions" ShowMinimize="False" ShowMaximize="False" />
+        <Grid Grid.Row="1" Margin="20,8">
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVis}, ConverterParameter=0}">
+                <TextBlock Text="1. Choisissez le fichier à importer (mRemoteNG : confCons.xml, MobaXterm : .ini ou .mxtsessions)."
+                           TextWrapping="Wrap" Margin="0,0,0,12" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Parcourir…" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding FilePath, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+                <TextBlock Margin="0,10,0,0">
+                    <Run Text="Format détecté : " /><Run Text="{Binding ImporterName, Mode=OneWay}" FontWeight="SemiBold" />
+                </TextBlock>
+            </StackPanel>
+            <Grid Visibility="{Binding Step, Converter={StaticResource StepVis}, ConverterParameter=1}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{Binding PreviewSummary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <TreeView Grid.Row="1" ItemsSource="{Binding PreviewRoots}" VirtualizingPanel.IsVirtualizing="True">
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsThreeState="True" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Details}" Opacity="0.6" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Warning, StringFormat=' ⚠ {0}'}" Foreground="Orange" Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding HasWarning, Converter={StaticResource BoolVis}}" />
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </Grid>
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVis}, ConverterParameter=2}">
+                <TextBlock Text="3. Choisissez le dossier de destination des sessions importées." Margin="0,0,0,12" />
+                <ComboBox ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" DisplayMemberPath="Label" />
+            </StackPanel>
+            <Grid Visibility="{Binding Step, Converter={StaticResource StepVis}, ConverterParameter=3}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{Binding ReportSummary}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ListBox Grid.Row="1" ItemsSource="{Binding ReportLines}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Grid>
+        <TextBlock Grid.Row="2" Margin="20,0,20,6" Foreground="IndianRed" TextWrapping="Wrap" Text="{Binding ErrorMessage}" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,0,20,16">
+            <Button Content="Retour" Command="{Binding BackCommand}" Margin="0,0,8,0"
+                    Visibility="{Binding CanGoBack, Converter={StaticResource BoolVis}}" />
+            <Button Content="{Binding NextText}" Command="{Binding NextCommand}" IsDefault="True" Margin="0,0,8,0" />
+            <Button Content="Annuler" Command="{Binding CancelCommand}" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

@@ -9,7 +9,7 @@
     <Deterministic>true</Deterministic>
     <!-- Version unique de l'application : Ã  incrÃ©menter avant chaque exe partagÃ© (build.ps1 -Bump patch|minor|major). -->
     <Version>1.2.2</Version>
-    <Product>MremoteLP</Product>
+    <Product>Thor</Product>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 </Project>

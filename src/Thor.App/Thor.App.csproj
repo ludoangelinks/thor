@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Thor</AssemblyName>
+    <RootNamespace>Thor.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <ProjectReference Include="..\Thor.Core\Thor.Core.csproj" />
+    <ProjectReference Include="..\Thor.Protocols\Thor.Protocols.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Assets\Terminal\**" />
+    <Resource Remove="Assets\Terminal\**" />
+    <EmbeddedResource Include="Assets\Terminal\**" LogicalName="Terminal/%(Filename)%(Extension)" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+</Project>

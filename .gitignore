@@ -10,7 +10,7 @@ artifacts/
 TestResults/
 *.log
 
-# Données MremoteLP et secrets : ne jamais publier (les fichiers de test déjà suivis ne sont pas concernés)
+# Données Thor et secrets : ne jamais publier (les fichiers de test déjà suivis ne sont pas concernés)
 sessions*.json
 !tests/**/sessions*.json
 settings.json

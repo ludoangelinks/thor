@@ -1,5 +1,5 @@
 # Notes L3 (SSH / SFTP / tunnels) — font foi pour L5, L6, L7
-- Namespace `MremoteLP.Protocols`. Publics : SshProtocolFactory, SshConnection, TunnelManager, TransferQueue, TcpLatencyProbe, PermissionsFormatter. Internes : SshClientFactory, SshAuthBuilder, SftpSession, ProgressStream, FreePort.
+- Namespace `Thor.Protocols`. Publics : SshProtocolFactory, SshConnection, TunnelManager, TransferQueue, TcpLatencyProbe, PermissionsFormatter. Internes : SshClientFactory, SshAuthBuilder, SftpSession, ProgressStream, FreePort.
 - `SshConnection.ConnectAsync` NE LÈVE PAS en cas d'échec : State=Failed et LastError (FR). Seule l'annulation relance OperationCanceledException (State revient à Disconnected). Côté UI : tester State/LastError.
 - Échec de rebond : OpenJumpChainAsync lève InvalidOperationException (FR).
 - `DataReceived` est émis sur un thread dédié (ShellPump) → marshaller vers le Dispatcher côté UI.

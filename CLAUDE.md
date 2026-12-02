@@ -1,4 +1,4 @@
-# MremoteLP
+# Thor
 
 Plan de référence (lots, contrats, tests) : `.claude/plan/plan.md`.
 

@@ -1,5 +1,5 @@
 # Notes L4 (RDP / Web) — font foi pour L5, L6, L7
-- Namespace `MremoteLP.Protocols` partout.
+- Namespace `Thor.Protocols` partout.
 - RDP : ContainerHandledFullScreen = 0 (le contrôle gère son plein écran) ; `SetFullScreen` n'agit qu'une fois connecté ; AuthenticationLevel = 2 ; mot de passe via IMsTscNonScriptable.ClearTextPassword.
 - Identifiant/mot de passe absent ou secrets verrouillés → `IConnectionInteraction.RequestCredentialsAsync` ; réponse nulle → OperationCanceledException.
 - Échec pendant ConnectAsync → InvalidOperationException (motif FR), State=Failed, LastError renseigné. Déconnexion normale (codes 1,2,3) → State=Disconnected, motif dans LastDisconnectReason.

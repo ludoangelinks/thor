@@ -1,0 +1,196 @@
+<UserControl x:Class="Thor.App.Views.Tree.SessionTreeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:conv="clr-namespace:Thor.App.Converters"
+             xmlns:icons="clr-namespace:Thor.App.Icons"
+             PreviewKeyDown="OnPreviewKeyDown">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
+        <conv:ColorStringToBrushConverter x:Key="ColorBrush" />
+
+        <DataTemplate x:Key="NodeRow">
+            <DockPanel Height="24" LastChildFill="True">
+                <Border DockPanel.Dock="Left" Width="3" Margin="0,4,4,4" CornerRadius="1.5" Background="{Binding ColorHex, Converter={StaticResource ColorBrush}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ColorHex}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ColorHex}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+                <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,5,0" VerticalAlignment="Center">
+                    <ui:SymbolIcon Symbol="{Binding Symbol}" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   Visibility="{Binding HasIcon, Converter={StaticResource TrueToCollapsed}}" />
+                    <ContentPresenter Content="{Binding Icon}" ContentTemplate="{StaticResource NodeIconGlyph}"
+                                      Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Name}" />
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Star24" Filled="True" FontSize="11" Margin="4,0,0,0" Foreground="Goldenrod" VerticalAlignment="Center"
+                               Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="{Binding Subtitle}" Margin="6,0,0,0" Opacity="0.55" FontSize="11" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
+            </DockPanel>
+        </DataTemplate>
+
+        <ContentControl x:Key="MenuIconGlyph" x:Shared="False" Width="16" Height="16" Content="{Binding}"
+                        ContentTemplate="{StaticResource NodeIconGlyph}" />
+        <Style x:Key="IconMenuItemStyle" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+            <Setter Property="Header" Value="{Binding Label}" />
+            <Setter Property="Tag" Value="{Binding Id}" />
+            <Setter Property="Icon" Value="{StaticResource MenuIconGlyph}" />
+            <EventSetter Event="Click" Handler="OnMenuIcon" />
+        </Style>
+
+        <ContextMenu x:Key="NodeMenu" x:Shared="False">
+            <MenuItem Header="Connecter" Click="OnMenuConnect" />
+            <MenuItem Header="Modifier…" Click="OnMenuEdit" />
+            <MenuItem Header="Renommer (F2)" Click="OnMenuRename" />
+            <MenuItem Header="Dupliquer (Ctrl+D)" Click="OnMenuDuplicate" />
+            <MenuItem Header="Favori" Click="OnMenuFavorite" />
+            <MenuItem Header="Couleur">
+                <MenuItem Header="Aucune" Tag="" Click="OnMenuColor" />
+                <MenuItem Header="Rouge" Tag="#C62828" Click="OnMenuColor" />
+                <MenuItem Header="Orange" Tag="#EF6C00" Click="OnMenuColor" />
+                <MenuItem Header="Jaune" Tag="#F9A825" Click="OnMenuColor" />
+                <MenuItem Header="Vert" Tag="#2E7D32" Click="OnMenuColor" />
+                <MenuItem Header="Bleu" Tag="#1565C0" Click="OnMenuColor" />
+                <MenuItem Header="Violet" Tag="#6A1B9A" Click="OnMenuColor" />
+                <MenuItem Header="Gris" Tag="#546E7A" Click="OnMenuColor" />
+            </MenuItem>
+            <MenuItem Header="Icône" ItemsSource="{x:Static icons:NodeIconCatalog.Choices}" ItemContainerStyle="{StaticResource IconMenuItemStyle}" />
+            <Separator />
+            <MenuItem Header="Nouvelle session" Click="OnMenuNewSession" />
+            <MenuItem Header="Nouveau dossier" Click="OnMenuNewFolder" />
+            <Separator />
+            <MenuItem Header="Supprimer (Suppr)" Click="OnMenuDelete" />
+        </ContextMenu>
+
+        <Style x:Key="ChevronToggle" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Width="16" Height="24">
+                            <ui:SymbolIcon x:Name="Chevron" Symbol="ChevronRight20" FontSize="12" Opacity="0.85"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                <ui:SymbolIcon.RenderTransform>
+                                    <RotateTransform Angle="0" />
+                                </ui:SymbolIcon.RenderTransform>
+                            </ui:SymbolIcon>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chevron" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="90" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chevron" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NodeItemStyle" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="ContextMenu" Value="{StaticResource NodeMenu}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Border x:Name="Bd" CornerRadius="4" Margin="0,1,12,0" Padding="0,0,4,0" Background="Transparent" ClipToBounds="True">
+                                <DockPanel>
+                                    <Border x:Name="Indicator" DockPanel.Dock="Left" Width="3" Height="14" CornerRadius="1.5"
+                                            Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden" />
+                                    <ToggleButton x:Name="Expander" DockPanel.Dock="Left" Style="{StaticResource ChevronToggle}" ClickMode="Press" AutomationProperties.Name="Développer ou réduire"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                    <ContentPresenter x:Name="PART_Header" ContentSource="Header" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <ItemsPresenter x:Name="ItemsHost" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="False">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FlatItemStyle" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="ContextMenu" Value="{StaticResource NodeMenu}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="8,8,8,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox x:Name="SearchBox" PlaceholderText="Rechercher une session…" ClearButtonEnabled="True"
+                        Text="{Binding Search.Query, UpdateSourceTrigger=PropertyChanged}"
+                        Height="36" VerticalContentAlignment="Center" />
+            <ToggleButton Grid.Column="1" Margin="6,0,0,0" ToolTip="Afficher uniquement les favoris" AutomationProperties.Name="Afficher uniquement les favoris" Style="{StaticResource IconToggleButton}"
+                          IsChecked="{Binding Search.FavoritesOnly, Mode=TwoWay}">
+                <ui:SymbolIcon Symbol="Star24" FontSize="16" />
+            </ToggleButton>
+        </Grid>
+
+        <TreeView x:Name="Tree" Grid.Row="1" ItemsSource="{Binding Roots}" ItemContainerStyle="{StaticResource NodeItemStyle}"
+                  VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
+                  Visibility="{Binding Search.IsActive, Converter={StaticResource TrueToCollapsed}}"
+                  SelectedItemChanged="OnTreeSelectedItemChanged" MouseDoubleClick="OnDoubleClick"
+                  PreviewMouseRightButtonDown="OnRightButtonDown">
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NodeRow}" />
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+
+        <ListBox x:Name="FlatList" Grid.Row="1" ItemsSource="{Binding Search.Results}" ItemContainerStyle="{StaticResource FlatItemStyle}"
+                 ItemTemplate="{StaticResource NodeRow}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                 ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
+                 Visibility="{Binding Search.IsActive, Converter={StaticResource BoolToVis}}"
+                 MouseDoubleClick="OnDoubleClick" PreviewMouseRightButtonDown="OnRightButtonDown" />
+    </Grid>
+</UserControl>

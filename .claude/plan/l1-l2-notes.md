@@ -10,4 +10,4 @@
 - Dossiers mRemoteNG : seuls Username, Domain, Password sont repris (pas les ports/options RDP du conteneur).
 - ImportService.Commit garde les Id de la prévisualisation : une prévisualisation ne doit être commitée qu'une fois (refaire PreviewAsync avant un second import).
 - Mot de passe non déchiffrable → item Warning, mot de passe null.
-- MobaXterm : codes 109=SSH, 91=RDP, 151=Navigateur, tous « à valider sur fichiers réels » ; surcharge %APPDATA%\MremoteLP\mobaxterm-types.json.
+- MobaXterm : codes 109=SSH, 91=RDP, 151=Navigateur, tous « à valider sur fichiers réels » ; surcharge %APPDATA%\Thor\mobaxterm-types.json.

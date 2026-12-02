@@ -1,0 +1,104 @@
+<UserControl x:Class="Thor.App.Views.Tabs.TerminalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tabs="clr-namespace:Thor.App.Views.Tabs"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+    <Grid>
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition x:Name="FilesColumn" Width="0" />
+        <ColumnDefinition x:Name="FilesSplitterColumn" Width="0" />
+        <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- rail vertical (style MobaXterm) : ouvre / ferme le panneau fichiers SFTP -->
+    <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            Visibility="{Binding FilesPanel.IsAvailable, Converter={StaticResource BoolToVis}}">
+        <ToggleButton x:Name="FilesToggle" VerticalAlignment="Top" Margin="2,4,2,0" Padding="4,8" Focusable="False"
+                      IsChecked="{Binding FilesPanel.IsOpen, Mode=TwoWay}" ToolTip="Fichiers SFTP (Ctrl+Maj+E)" AutomationProperties.Name="Fichiers SFTP" AutomationProperties.HelpText="Fichiers SFTP (Ctrl+Maj+E)">
+            <StackPanel>
+                <ui:SymbolIcon Symbol="FolderOpen24" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="Fichiers" FontSize="11" Margin="0,6,0,0" HorizontalAlignment="Center">
+                    <TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform>
+                </TextBlock>
+            </StackPanel>
+        </ToggleButton>
+    </Border>
+
+    <DockPanel x:Name="FilesPanelHost" Grid.Column="1" Margin="8,6,4,6" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Padding="4" ToolTip="Fermer le panneau" AutomationProperties.Name="Fermer le panneau" Click="OnCloseFiles">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="Dismiss24" FontSize="12" /></ui:Button.Icon>
+            </ui:Button>
+            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" Margin="0,0,4,0" Padding="4"
+                          IsChecked="{Binding FilesPanel.FollowTerminal, Mode=TwoWay}"
+                          ToolTip="Suivre le dossier courant du terminal" AutomationProperties.Name="Suivre le dossier courant du terminal">
+                <ui:SymbolIcon Symbol="LinkSquare24" FontSize="14" />
+            </ToggleButton>
+            <TextBlock Text="Fichiers SFTP" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding FilesPanel.Message}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" Margin="0,0,0,6">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding FilesPanel.Message}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <ContentControl x:Name="BrowserHost" IsTabStop="False" />
+    </DockPanel>
+
+    <GridSplitter x:Name="FilesSplitter" Grid.Column="2" Width="5" HorizontalAlignment="Stretch" ResizeDirection="Columns"
+                  ResizeBehavior="PreviousAndNext" Focusable="False" Visibility="Collapsed" Background="Transparent" Cursor="SizeWE"
+                  DragCompleted="OnFilesSplitterDragged" />
+
+    <Grid Grid.Column="3">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border x:Name="SearchBar" Grid.Row="0" Visibility="Collapsed" Padding="8,4">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="Fermer la recherche (Échap)" AutomationProperties.Name="Fermer la recherche" AutomationProperties.HelpText="Fermer la recherche (Échap)" Margin="4,0,0,0" Click="OnCloseSearch">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="Dismiss24" /></ui:Button.Icon>
+                </ui:Button>
+                <TextBlock x:Name="SearchCount" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <ToggleButton x:Name="RegexToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="13" Content=".*" ToolTip="Expression régulière" AutomationProperties.Name="Expression régulière" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
+                <ToggleButton x:Name="CaseToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="13" Content="Aa" ToolTip="Respecter la casse" AutomationProperties.Name="Respecter la casse" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
+                <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="Suivant (Entrée)" AutomationProperties.Name="Suivant" AutomationProperties.HelpText="Suivant (Entrée)" Margin="4,0,0,0" Click="OnSearchNext">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowDown24" /></ui:Button.Icon>
+                </ui:Button>
+                <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="Précédent (Maj+Entrée)" AutomationProperties.Name="Précédent" AutomationProperties.HelpText="Précédent (Maj+Entrée)" Margin="4,0,0,0" Click="OnSearchPrevious">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUp24" /></ui:Button.Icon>
+                </ui:Button>
+                <TextBox x:Name="SearchBox" ToolTip="Rechercher dans le terminal" AutomationProperties.Name="Rechercher dans le terminal" TextChanged="OnSearchTextChanged" PreviewKeyDown="OnSearchKeyDown"
+                         Height="36" VerticalContentAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Padding="10,6" Background="#33D13438"
+                Visibility="{Binding ShowReconnect, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Reconnecter" Click="OnReconnect" />
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Padding="10,6" Background="#33E09F1F"
+                Visibility="{Binding IsConnecting, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Annuler" Click="OnCancelConnect" />
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Grid x:Name="ContentHost" Grid.Row="2" />
+    </Grid>
+    </Grid>
+</UserControl>
