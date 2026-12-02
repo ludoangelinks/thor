@@ -5,6 +5,10 @@ paramètres, et visible dans les propriétés de `MremoteLP.exe` (onglet Détail
 Avant de partager un exe : `.\build.ps1 -Bump patch` (correctif), `-Bump minor` (fonctionnalité) ou `-Bump major`,
 puis ajouter une section ci-dessous et créer le tag git `vX.Y.Z`.
 
+## 1.1.1 — 2026-12-02
+
+- Icônes « Serveur Windows » (logo à quatre vitres en perspective) et « Serveur Linux » (manchot Tux) redessinées.
+
 ## 1.1.0 — 2026-12-02
 
 - Nouveau pack de 29 icônes de nœuds au trait fin, dégradé bleu → turquoise → or avec halo : serveurs Windows/Linux,
