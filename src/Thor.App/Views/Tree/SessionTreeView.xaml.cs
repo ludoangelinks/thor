@@ -30,10 +30,69 @@ public partial class SessionTreeView : UserControl
     private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         Vm.Selected = e.NewValue as TreeNodeViewModel;
 
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is { } window)
+        {
+            window.PreviewMouseLeftButtonDown -= OnWindowLeftButtonDown;
+            window.PreviewMouseLeftButtonDown += OnWindowLeftButtonDown;
+        }
+    }
+
+    private void OnWindowLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && !IsDescendantOfThis(source))
+        {
+            ClearSelection();
+        }
+    }
+
+    private bool IsDescendantOfThis(DependencyObject source)
+    {
+        for (var current = source; current is not null; current = ParentOf(current))
+        {
+            if (ReferenceEquals(current, this))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static DependencyObject? ParentOf(DependencyObject node) =>
+        node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
+
+    private void ClearSelection()
+    {
+        if (FlatList.SelectedItems.Count > 1)
+        {
+            FlatList.UnselectAll();
+        }
+
+        Vm.ClearMultiSelection();
+    }
+
+    private void OnFlatLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is null && !IsInside<ScrollBar>(source))
+        {
+            ClearSelection();
+        }
+    }
+
     private void OnTreeLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is not DependencyObject source || TreeDragDropHandler.NodeAt(source) is not { } node)
+        if (e.OriginalSource is not DependencyObject source)
         {
+            return;
+        }
+
+        if (TreeDragDropHandler.NodeAt(source) is not { } node)
+        {
+            if (!IsInside<ScrollBar>(source))
+            {
+                Vm.ClearMultiSelection();
+            }
             return;
         }
 

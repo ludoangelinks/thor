@@ -4,7 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:conv="clr-namespace:Thor.App.Converters"
              xmlns:icons="clr-namespace:Thor.App.Icons"
-             PreviewKeyDown="OnPreviewKeyDown">
+             PreviewKeyDown="OnPreviewKeyDown" Loaded="OnLoaded">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
@@ -191,7 +191,7 @@
 
         <ListBox x:Name="FlatList" Grid.Row="1" ItemsSource="{Binding Search.Results}" ItemContainerStyle="{StaticResource FlatItemStyle}"
                  ItemTemplate="{StaticResource NodeRow}" SelectedItem="{Binding Selected, Mode=TwoWay}"
-                 SelectionMode="Extended" SelectionChanged="OnFlatSelectionChanged"
+                 SelectionMode="Extended" SelectionChanged="OnFlatSelectionChanged" PreviewMouseLeftButtonDown="OnFlatLeftButtonDown"
                  VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="2,0,0,4"
                  Visibility="{Binding Search.IsActive, Converter={StaticResource BoolToVis}}"
