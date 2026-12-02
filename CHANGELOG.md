@@ -1,10 +1,16 @@
 # Journal des versions
 
 La version est définie dans `Directory.Build.props` (`<Version>`), affichée dans la barre de titre et les
-paramètres, et visible dans les propriétés de `MremoteLP.exe` (onglet Détails).
+paramètres, et visible dans les propriétés de `Thor.exe` (onglet Détails).
 Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bump minor -Release`
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
+
+## 1.2.2 — 2026-12-02
+
+- L'exécutable s'appelle désormais `Thor.exe`. Une copie installée sous le nom `MremoteLP.exe` continue de se mettre
+  à jour (elle garde son nom) ; renommez-la en `Thor.exe` si vous le souhaitez. Les données restent dans
+  `%APPDATA%\MremoteLP`.
 
 ## 1.2.1 — 2026-12-02
 
