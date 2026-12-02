@@ -98,7 +98,7 @@ public static class SessionTreeOperations
                 continue;
             }
 
-            var haystack = Normalize($"{session.Name} {session.Host} {session.Notes}");
+            var haystack = Normalize($"{session.Name} {session.Host} {session.Notes} {FolderPath(session)}");
             if (terms.All(haystack.Contains))
             {
                 result.Add(session);
@@ -106,6 +106,18 @@ public static class SessionTreeOperations
         }
 
         return result;
+    }
+
+    /// <summary>Noms des dossiers parents (hors racine) : une recherche sur le nom d'un client trouve ses sessions.</summary>
+    private static string FolderPath(TreeNode node)
+    {
+        var names = new List<string>();
+        for (var folder = node.Parent; folder?.Parent is not null; folder = folder.Parent)
+        {
+            names.Add(folder.Name);
+        }
+
+        return string.Join(' ', names);
     }
 
     internal static string Normalize(string? text)
