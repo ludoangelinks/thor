@@ -68,21 +68,22 @@ public sealed class MobaXtermImporter(MobaXtermTypeTable table) : IImporter
 
     private void MapBookmark(MobaXtermBookmark bookmark, string path, FolderNode folder, List<ImportItem> items)
     {
-        if (!MobaXtermIniReader.TryParseValue(bookmark.Value, out var code, out var fields))
+        if (!MobaXtermIniReader.TryParseValue(bookmark.Value, out var type, out var fields))
         {
             items.Add(new ImportItem(path, bookmark.Name, null, null, null, ImportItemStatus.Ignored, "Signet MobaXterm illisible — ignoré", null));
             return;
         }
 
-        var typeText = $"#{code}#";
-        if (!table.Entries.TryGetValue(code, out var entry))
+        if (!table.Entries.TryGetValue(type, out var entry))
         {
-            items.Add(new ImportItem(path, bookmark.Name, typeText, null, null, ImportItemStatus.Ignored, $"Type MobaXterm {typeText} non reconnu — ignoré", null));
+            var unknown = $"type {type}";
+            items.Add(new ImportItem(path, bookmark.Name, unknown, null, null, ImportItemStatus.Ignored, $"Session MobaXterm de {unknown} non prise en charge — ignorée", null));
             return;
         }
 
+        var typeText = entry.Label;
         var session = new SessionNode { Name = bookmark.Name, Protocol = entry.Protocol };
-        var host = Field(fields, entry.HostIndex);
+        var host = Field(fields, entry.HostIndex) is { } rawHost ? MobaXtermIniReader.Unescape(rawHost) : null;
         if (string.IsNullOrWhiteSpace(host))
         {
             items.Add(new ImportItem(path, bookmark.Name, typeText, entry.Protocol, null, ImportItemStatus.Ignored, "Hôte absent — ignoré", null));
@@ -108,13 +109,22 @@ public sealed class MobaXtermImporter(MobaXtermTypeTable table) : IImporter
             var user = Field(fields, entry.UserIndex);
             if (!string.IsNullOrWhiteSpace(user) && user != "<default>")
             {
-                session.Settings.Username = user.Trim();
+                MobaXtermProtocolOptions.ApplyUser(session, MobaXtermIniReader.Unescape(user).Trim());
+            }
+
+            if (type == MobaXtermTypeTable.SshType && entry.Protocol == ProtocolKind.Ssh)
+            {
+                MobaXtermProtocolOptions.ApplySsh(fields, session.Settings);
+            }
+            else if (type == MobaXtermTypeTable.RdpType && entry.Protocol == ProtocolKind.Rdp)
+            {
+                MobaXtermProtocolOptions.ApplyRdp(fields, session.Settings);
             }
         }
 
         var warning = entry.Validated
             ? null
-            : $"Type {typeText} ({entry.Label}) à valider sur fichiers réels — vérifiez hôte, port et utilisateur";
+            : $"Type {typeText} à valider — vérifiez hôte, port et utilisateur";
         items.Add(new ImportItem(path, bookmark.Name, typeText, entry.Protocol, session.Host,
             warning is null ? ImportItemStatus.Imported : ImportItemStatus.Warning, warning, session.Id));
         folder.Children.Add(session);

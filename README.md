@@ -81,13 +81,13 @@ Dans le terminal, ces raccourcis sont relayés à l'application plutôt que tran
 ## Import
 
 - mRemoteNG (`confCons.xml`) : mots de passe importés (moteur AES-GCM et ancien format CBC, fichier protégé ou chiffré), re-chiffrés immédiatement.
-- MobaXterm (`.ini`, `.mxtsessions`) : sans les mots de passe. Les codes de type (109 SSH, 91 RDP, 151 navigateur) sont à valider sur des fichiers réels ; les entrées non validées génèrent un avertissement. Surcharge possible via `%APPDATA%\Thor\mobaxterm-types.json` :
+- MobaXterm (`.ini`, `.mxtsessions`, Windows-1252 ou UTF-8) : sans les mots de passe. Le protocole vient du type de session (`#<icône>#<type>%…` : 0 SSH, 4 RDP, 11 navigateur), quelle que soit l'icône choisie. Sont repris l'hôte, le port, l'utilisateur (`DOMAINE\utilisateur` séparé en RDP), la clé privée SSH et, en RDP, console, lecteurs, presse-papiers, CredSSP, résolution (ajustée ou plein écran), son et couleurs. Ajout d'autres types via `%APPDATA%\Thor\mobaxterm-types.json` :
 
 ```json
-[{"code":109,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"SSH","validated":true}]
+[{"type":5,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"Type perso","validated":true}]
 ```
 
-Les types inconnus sont ignorés et listés dans le rapport.
+Les types non pris en charge (VNC, FTP, série, WSL…) sont ignorés et listés dans le rapport.
 
 ## Checklist de tests manuels
 
@@ -124,4 +124,4 @@ Pour un test SSH local rapide : activer le serveur OpenSSH de Windows (Paramètr
 
 ## Limites connues
 
-- Codes de type MobaXterm (109 = SSH, 91 = RDP, 151 = navigateur) non validés sur de vrais fichiers : surcharge possible dans `%APPDATA%\Thor\mobaxterm-types.json`.
+- Import MobaXterm : les options RDP (console, redirections, résolution, son, couleurs) suivent le format public des `.mxtsessions` ; seules des sessions SSH ont été vérifiées sur un vrai fichier.

@@ -60,7 +60,15 @@ public class MobaXtermImporterTests : IDisposable
         var rdp = Session(preview, "rdp-poste");
         Assert.Equal(ProtocolKind.Rdp, rdp.Protocol);
         Assert.Equal("10.1.1.20", rdp.Host);
-        Assert.Equal("CORP\\bob", rdp.Settings.Username);
+        Assert.Equal("bob", rdp.Settings.Username);
+        Assert.Equal("CORP", rdp.Settings.Domain);
+        Assert.True(rdp.Settings.RdpAdminSession);
+        Assert.True(rdp.Settings.RdpRedirectDrives);
+        Assert.True(rdp.Settings.RdpRedirectClipboard);
+        Assert.True(rdp.Settings.RdpUseNla);
+        Assert.Equal(RdpResolutionMode.FullScreen, rdp.Settings.RdpResolutionMode);
+        Assert.Equal(RdpAudioMode.Remote, rdp.Settings.RdpAudioMode);
+        Assert.Equal(32, rdp.Settings.RdpColorDepth);
         var web = Session(preview, "portail");
         Assert.Equal(ProtocolKind.Web, web.Protocol);
         Assert.Equal("portail.corp.local", web.Host);
@@ -95,7 +103,7 @@ public class MobaXtermImporterTests : IDisposable
 
         var ignored = Assert.Single(preview.Items, i => i.Status == ImportItemStatus.Ignored);
         Assert.Equal("mystere", ignored.Name);
-        Assert.Equal("Type MobaXterm #999# non reconnu — ignoré", ignored.Reason);
+        Assert.Equal("Session MobaXterm de type 99 non prise en charge — ignorée", ignored.Reason);
         Assert.Equal(1, preview.IgnoredCount);
     }
 
@@ -103,7 +111,7 @@ public class MobaXtermImporterTests : IDisposable
     public async Task TypeTableOverride_AddsCode()
     {
         var overridePath = Path.Combine(_dir, "types.json");
-        File.WriteAllText(overridePath, """[{"code":999,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"SSH perso","validated":true}]""");
+        File.WriteAllText(overridePath, """[{"type":99,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"SSH perso","validated":true}]""");
         var table = MobaXtermTypeTable.LoadOrDefault(overridePath);
 
         var preview = await new MobaXtermImporter(table).PreviewAsync(DataFile("MobaXterm.ini"), new ImportOptions(), _protector);
@@ -120,7 +128,8 @@ public class MobaXtermImporterTests : IDisposable
         var table = MobaXtermTypeTable.LoadOrDefault(Path.Combine(_dir, "absent.json"));
 
         Assert.Same(MobaXtermTypeTable.Default, table);
-        Assert.All(table.Entries.Values, e => Assert.False(e.Validated));
+        Assert.All(table.Entries.Values, e => Assert.True(e.Validated));
+        Assert.Equal([0, 4, 11], table.Entries.Keys.Order().ToArray());
     }
 
     [Fact]
@@ -132,12 +141,39 @@ public class MobaXtermImporterTests : IDisposable
     }
 
     [Fact]
-    public async Task UnvalidatedEntry_ProducesWarning()
+    public async Task DefaultTypes_ImportWithoutWarning()
     {
         var preview = await Importer().PreviewAsync(DataFile("MobaXterm.ini"), new ImportOptions(), _protector);
 
-        var item = preview.Items.Single(i => i.Name == "srv-ssh");
-        Assert.Equal(ImportItemStatus.Warning, item.Status);
-        Assert.Contains("à valider sur fichiers réels", item.Reason);
+        Assert.DoesNotContain(preview.Items, i => i.Status == ImportItemStatus.Warning);
+        Assert.Equal("SSH", preview.Items.Single(i => i.Name == "srv-ssh").SourceType);
+    }
+
+    [Fact]
+    public async Task CustomIconAndLogoutMarker_UseSessionType()
+    {
+        var preview = await Importer().PreviewAsync(DataFile("MobaXterm.ini"), new ImportOptions(), _protector);
+
+        var ssh = Session(preview, "cle-perso");
+        Assert.Equal(ProtocolKind.Ssh, ssh.Protocol);
+        Assert.Equal("bastion#2.corp.local", ssh.Host);
+        Assert.Equal(2200, ssh.Settings.Port);
+        Assert.Equal("ops", ssh.Settings.Username);
+        Assert.Equal(@"C:\Keys\ops.ppk", ssh.Settings.PrivateKeyPath);
+        Assert.Equal(SshAuthMethod.PrivateKey, ssh.Settings.SshAuthMethod);
+    }
+
+    [Fact]
+    public async Task Windows1252File_DecodesAccents()
+    {
+        var file = Path.Combine(_dir, "accents.mxtsessions");
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        File.WriteAllText(file, "[Bookmarks]\r\nSubRep=Sièges\r\nImgNum=42\r\nserveur-étage=#109#0%10.0.0.5%22%%#0# #-1\r\n", System.Text.Encoding.GetEncoding(1252));
+
+        var preview = await Importer().PreviewAsync(file, new ImportOptions(), _protector);
+
+        var folder = Assert.IsType<FolderNode>(Assert.Single(preview.Root.Children));
+        Assert.Equal("Sièges", folder.Name);
+        Assert.Equal("serveur-étage", Assert.Single(folder.Children).Name);
     }
 }

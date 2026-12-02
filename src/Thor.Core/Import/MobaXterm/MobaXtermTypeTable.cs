@@ -4,15 +4,16 @@ using Thor.Core.Model;
 
 namespace Thor.Core.Import.MobaXterm;
 
-/// <summary>Description d'un code de type de signet MobaXterm (indices dans la liste de champs séparés par « % »).</summary>
-public sealed record MobaXtermTypeEntry(int Code, ProtocolKind Protocol, int HostIndex, int PortIndex, int UserIndex, string Label, bool Validated);
+/// <summary>Type de session MobaXterm (1er champ après l'icône) et indices de ses champs séparés par « % » (0 = le type).</summary>
+public sealed record MobaXtermTypeEntry(int Type, ProtocolKind Protocol, int HostIndex, int PortIndex, int UserIndex, string Label, bool Validated);
 
-/// <summary>
-/// Table isolée des codes de type MobaXterm. Les valeurs par défaut proviennent de la documentation
-/// publique/communautaire et ne sont PAS validées sur des fichiers réels (surcharge JSON possible).
-/// </summary>
+/// <summary>Types de session MobaXterm : 0 SSH, 4 RDP, 11 navigateur (format .mxtsessions documenté, vérifié sur un fichier réel).</summary>
 public sealed class MobaXtermTypeTable
 {
+    public const int SshType = 0;
+    public const int RdpType = 4;
+    public const int BrowserType = 11;
+
     private MobaXtermTypeTable(IReadOnlyDictionary<int, MobaXtermTypeEntry> entries)
     {
         Entries = entries;
@@ -43,7 +44,7 @@ public sealed class MobaXtermTypeTable
                 var entry = ParseEntry(item);
                 if (entry is not null)
                 {
-                    merged[entry.Code] = entry;
+                    merged[entry.Type] = entry;
                 }
             }
 
@@ -58,7 +59,7 @@ public sealed class MobaXtermTypeTable
 
     private static MobaXtermTypeEntry? ParseEntry(JsonElement item)
     {
-        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("code", out var code) || !code.TryGetInt32(out var codeValue))
+        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || !type.TryGetInt32(out var typeValue))
         {
             return null;
         }
@@ -77,7 +78,7 @@ public sealed class MobaXtermTypeTable
         }
 
         return new MobaXtermTypeEntry(
-            codeValue,
+            typeValue,
             protocol.Value,
             Index(item, "hostIndex", 1),
             Index(item, "portIndex", -1),
@@ -91,8 +92,8 @@ public sealed class MobaXtermTypeTable
 
     private static Dictionary<int, MobaXtermTypeEntry> BuildDefaults() => new()
     {
-        [109] = new(109, ProtocolKind.Ssh, 1, 2, 3, "SSH", false),
-        [91] = new(91, ProtocolKind.Rdp, 1, 2, 3, "RDP", false),
-        [151] = new(151, ProtocolKind.Web, 1, -1, -1, "Navigateur", false),
+        [SshType] = new(SshType, ProtocolKind.Ssh, 1, 2, 3, "SSH", true),
+        [RdpType] = new(RdpType, ProtocolKind.Rdp, 1, 2, 3, "RDP", true),
+        [BrowserType] = new(BrowserType, ProtocolKind.Web, 1, -1, -1, "Navigateur", true),
     };
 }
