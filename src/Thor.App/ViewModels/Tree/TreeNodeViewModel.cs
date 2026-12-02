@@ -60,6 +60,13 @@ public sealed partial class TreeNodeViewModel : ObservableObject
             {
                 folder.IsExpanded = value;
                 OnPropertyChanged();
+                if (!value)
+                {
+                    foreach (var child in Children)
+                    {
+                        child.IsExpanded = false;
+                    }
+                }
             }
         }
     }

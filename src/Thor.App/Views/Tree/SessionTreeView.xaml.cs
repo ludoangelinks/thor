@@ -11,12 +11,14 @@ namespace Thor.App.Views.Tree;
 public partial class SessionTreeView : UserControl
 {
     private readonly TreeDragDropHandler _dragDrop;
+    private readonly TreeScrollKeeper _scrollKeeper;
 
     public SessionTreeView(SessionTreeViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;
         _dragDrop = new TreeDragDropHandler(Tree, viewModel);
+        _scrollKeeper = new TreeScrollKeeper(Tree, viewModel);
     }
 
     private SessionTreeViewModel Vm => (SessionTreeViewModel)DataContext;

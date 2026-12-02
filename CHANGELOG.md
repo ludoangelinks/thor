@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.7 — 2026-12-02
+
+- Arbre : la barre de défilement ne saute plus en bas après la création, la modification ou le déplacement d'un
+  élément ; elle reste où elle était.
+- Arbre : déplier un dossier n'ouvre plus ses sous-dossiers ; replier un dossier replie aussi ses sous-dossiers.
+
 ## 1.5.6 — 2026-12-02
 
 - Thème clair : textes nettement plus foncés (principal, secondaire et tertiaire) pour une meilleure lisibilité.

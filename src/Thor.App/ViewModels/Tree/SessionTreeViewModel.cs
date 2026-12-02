@@ -51,8 +51,14 @@ public sealed partial class SessionTreeViewModel : ObservableObject
 
     public IEnumerable<TreeNodeViewModel> AllNodes => _map.Values;
 
+    /// <summary>Encadrent une reconstruction : la vue garde sa position de défilement.</summary>
+    public event Action? Rebuilding;
+
+    public event Action? Rebuilt;
+
     public void Rebuild()
     {
+        Rebuilding?.Invoke();
         var selectedId = Selected?.Node.Id;
         _map.Clear();
         Roots = new ObservableCollection<TreeNodeViewModel>(_store.Document.Root.Children.Select(c => Build(c, null)));
@@ -62,6 +68,8 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         {
             Selected.IsSelected = true;
         }
+
+        Rebuilt?.Invoke();
     }
 
     private TreeNodeViewModel Build(TreeNode node, TreeNodeViewModel? parent)
@@ -70,6 +78,11 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         _map[node.Id] = vm;
         if (node is FolderNode folder)
         {
+            if (parent is { IsExpanded: false })
+            {
+                folder.IsExpanded = false;
+            }
+
             vm.Children = new ObservableCollection<TreeNodeViewModel>(folder.Children.Select(c => Build(c, vm)));
         }
 
