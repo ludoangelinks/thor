@@ -2,6 +2,7 @@ using Microsoft.Web.WebView2.Core;
 using MremoteLP.Core.Inheritance;
 using MremoteLP.Core.Logging;
 using MremoteLP.Core.Model;
+using MremoteLP.Core.Security;
 
 namespace MremoteLP.Protocols;
 
@@ -10,6 +11,7 @@ public sealed class WebConnection : IWebConnection
 {
     private readonly ConnectionContext _context;
     private readonly List<WebCertificateGuard> _guards = [];
+    private readonly List<WebCredentialFiller> _fillers = [];
     private JumpChainLease? _lease;
 
     public WebConnection(ConnectionContext context)
@@ -92,7 +94,28 @@ public sealed class WebConnection : IWebConnection
         guard.Rejected += (_, _) => CertificateRejected?.Invoke(this, EventArgs.Empty);
         guard.Attach(webView);
         _guards.Add(guard);
+
+        var filler = new WebCredentialFiller(Session.Username, UnprotectPassword(), [LogicalHost, NavigationUri?.Host ?? string.Empty]);
+        filler.Attach(webView);
+        _fillers.Add(filler);
         return Task.CompletedTask;
+    }
+
+    private SecretValue? UnprotectPassword()
+    {
+        try
+        {
+            return _context.Secrets.Unprotect(Session.PasswordEnc);
+        }
+        catch (SecretsLockedException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("Mot de passe Web illisible (" + Session.Name + ")", ex);
+            return null;
+        }
     }
 
     public async Task DisconnectAsync()
@@ -143,6 +166,12 @@ public sealed class WebConnection : IWebConnection
         }
 
         _guards.Clear();
+        foreach (var filler in _fillers)
+        {
+            filler.Detach();
+        }
+
+        _fillers.Clear();
     }
 
     private async Task ReleaseLeaseAsync()
