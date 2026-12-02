@@ -29,8 +29,9 @@ public static class ThemePalette
         ["SolidBackgroundFillColorQuarternary"] = Rgb(0xF7, 0xF8, 0xFA),
         ["ControlSolidFillColorDefault"] = Rgb(0xF7, 0xF8, 0xFA),
         ["SystemFillColorSolidNeutralBackground"] = Rgb(0xE8, 0xEB, 0xEF),
-        ["TextFillColorSecondary"] = Color.FromArgb(0xB3, 0, 0, 0),
-        ["TextFillColorTertiary"] = Color.FromArgb(0x8F, 0, 0, 0),
+        ["TextFillColorPrimary"] = Rgb(0x10, 0x12, 0x16),
+        ["TextFillColorSecondary"] = Rgb(0x2B, 0x30, 0x37),
+        ["TextFillColorTertiary"] = Rgb(0x45, 0x4B, 0x55),
     };
 
     private static readonly Dictionary<string, Color> Shared = new()

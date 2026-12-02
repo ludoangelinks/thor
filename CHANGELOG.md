@@ -6,6 +6,15 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.6 — 2026-12-02
+
+- Thème clair : textes nettement plus foncés (principal, secondaire et tertiaire) pour une meilleure lisibilité.
+- Arbre, glisser-déposer moins sensible : le déplacement ne démarre qu'après 14 px et un bref appui, un clic qui
+  bouge un peu reste un clic.
+- Arbre, déplacement visible : l'élément déplacé est estompé, le dossier cible est encadré ou une ligne marque
+  l'insertion (avant / après), et une étiquette près du curseur indique « Déplacer « X » dans « Y » » (ou
+  « Impossible ici »). Le haut et le bas d'un dossier placent avant / après lui, le centre dedans ; Échap annule.
+
 ## 1.5.5 — 2026-12-02
 
 - Recherche : chaque résultat affiche, sous son nom, le dossier qui le contient (« Client › Site »).
