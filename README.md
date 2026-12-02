@@ -20,7 +20,7 @@ SDK .NET 10 requis (trouvé dans `%LOCALAPPDATA%\Microsoft\dotnet` puis dans le 
 
 Codes de sortie : 0 OK, 1 dotnet introuvable, 2 tests KO, 3 publication KO, 4 exe absent.
 
-La publication est en ReadyToRun (démarrage plus rapide) avec les bibliothèques natives incluses : l'exe pèse environ 195 Mio et `dist\` ne contient que `MremoteLP.exe`. Le tout premier lancement extrait les bibliothèques natives (environ 4 s), les suivants démarrent en environ 2 s.
+La publication est en ReadyToRun (démarrage plus rapide) avec les bibliothèques natives incluses : l'exe pèse environ 195 Mio et `dist\` ne contient que `Thor.exe`. Le tout premier lancement extrait les bibliothèques natives (environ 4 s), les suivants démarrent en environ 2 s.
 
 L'exécutable n'est pas signé : SmartScreen peut afficher un avertissement. Cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
 
