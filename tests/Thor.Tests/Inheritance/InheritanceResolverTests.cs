@@ -25,6 +25,38 @@ public class InheritanceResolverTests
     }
 
     [Fact]
+    public async Task Resolve_WebHostWithFullUrl_SplitsSchemeHostPortAndPath()
+    {
+        using var fx = await StoreFixture.CreateAsync();
+        var resolver = new InheritanceResolver(fx.Store);
+        var session = fx.Store.Document.FindSession(TestDocuments.WebId)!;
+        session.Protocol = ProtocolKind.Web;
+        session.Host = "https://10.155.100.16:4444/ui/?x=1";
+
+        var resolved = resolver.Resolve(session);
+
+        Assert.Equal("10.155.100.16", resolved.Host);
+        Assert.Equal(4444, resolved.Port);
+        Assert.Equal("https", resolved.WebScheme);
+        Assert.Equal("/ui/?x=1", resolved.WebPath);
+    }
+
+    [Fact]
+    public void WebAddress_ApplyTo_KeepsDefaultPortInherited()
+    {
+        var session = new SessionNode { Protocol = ProtocolKind.Web, Host = " http://intranet.local/ " };
+
+        Assert.True(WebAddress.TryParse(session.Host, out var url));
+        url!.ApplyTo(session);
+
+        Assert.Equal("intranet.local", session.Host);
+        Assert.Equal("http", session.Settings.WebScheme);
+        Assert.Null(session.Settings.Port);
+        Assert.Null(session.Settings.WebPath);
+        Assert.False(WebAddress.TryParse("10.0.0.1", out _));
+    }
+
+    [Fact]
     public async Task Resolve_FolderProfile_SuppliesCredentials_UnlessOverridden()
     {
         using var fx = await StoreFixture.CreateAsync();

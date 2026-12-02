@@ -63,7 +63,7 @@ public sealed class InheritanceResolver(ISessionStore store) : IInheritanceResol
             sources[field] = Lookup(s, field, false).Source;
         }
 
-        return new ResolvedSession(
+        var resolved = new ResolvedSession(
             id,
             s.Name,
             s.Protocol,
@@ -94,6 +94,19 @@ public sealed class InheritanceResolver(ISessionStore store) : IInheritanceResol
             Get<string>(nameof(ConnectionSettings.WebPath)),
             GetNullable<string>(nameof(ConnectionSettings.Color)),
             sources);
+
+        if (s.Protocol != ProtocolKind.Web || !WebAddress.TryParse(s.Host, out var url) || url is null)
+        {
+            return resolved;
+        }
+
+        return resolved with
+        {
+            Host = url.Host,
+            Port = url.Port,
+            WebScheme = url.Scheme,
+            WebPath = url.Path ?? resolved.WebPath,
+        };
     }
 
     private InheritedValue Lookup(TreeNode node, string field, bool skipOwnValue)

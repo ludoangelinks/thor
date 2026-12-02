@@ -293,6 +293,10 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         {
             session.Protocol = Protocol;
             session.Host = Host.Trim();
+            if (Protocol == ProtocolKind.Web && WebAddress.TryParse(session.Host, out var url) && url is not null)
+            {
+                url.ApplyTo(session);
+            }
             session.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes;
             session.IsFavorite = IsFavorite;
             session.Tunnels = Tunnels.Select(t => t.ToModel()).ToList();
