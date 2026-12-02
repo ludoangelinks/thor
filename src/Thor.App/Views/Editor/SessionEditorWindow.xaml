@@ -31,6 +31,12 @@
                     <TextBlock Text="Nom" VerticalAlignment="Center" />
                     <ui:TextBox Grid.Column="1" x:Name="NameBox" Text="{Binding Name}" PlaceholderText="(par défaut : l'hôte)" />
                 </Grid>
+                <Grid Margin="0,0,0,8" Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Emplacement" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Locations}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedLocation}"
+                              MaxDropDownHeight="360" AutomationProperties.Name="Emplacement dans l'arborescence" />
+                </Grid>
                 <Grid Margin="0,0,0,8" Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Text="Protocole" VerticalAlignment="Center" />

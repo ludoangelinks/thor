@@ -45,6 +45,9 @@ public sealed partial class SessionEditorViewModel : ObservableObject
     private Option<Guid?>? _selectedProfile;
 
     [ObservableProperty]
+    private Option<FolderNode>? _selectedLocation;
+
+    [ObservableProperty]
     private string? _error;
 
     public SessionEditorViewModel(AppHost host, TreeNode node, bool isNew)
@@ -64,6 +67,9 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         _isFavorite = session?.IsFavorite ?? false;
         _initialIcon = node.Icon;
         _selectedIcon = _initialSelectedIcon = NodeIconCatalog.Find(node.Icon) ?? NodeIconCatalog.Default;
+
+        Locations = isNew ? EditorLocations.Build(document.Root) : [];
+        _selectedLocation = Locations.FirstOrDefault(l => ReferenceEquals(l.Value, node.Parent)) ?? Locations.FirstOrDefault();
 
         Profiles = [new(null, "(aucun profil)"), .. document.CredentialProfiles.Select(p => new Option<Guid?>(p.Id, p.Name))];
         _selectedProfile = Profiles.FirstOrDefault(p => p.Value == s.CredentialProfileId) ?? Profiles[0];
@@ -133,6 +139,8 @@ public sealed partial class SessionEditorViewModel : ObservableObject
 
     public IReadOnlyList<Option<Guid?>> Profiles { get; }
 
+    public IReadOnlyList<Option<FolderNode>> Locations { get; }
+
     public ObservableCollection<TunnelRowViewModel> Tunnels { get; } = [];
 
     public JumpHostListViewModel Jump { get; }
@@ -186,6 +194,19 @@ public sealed partial class SessionEditorViewModel : ObservableObject
 
     partial void OnProtocolChanged(ProtocolKind value) => RefreshInherited();
     partial void OnSelectedProfileChanged(Option<Guid?>? value) => RefreshInherited();
+
+    // Le nœud neuf n'est pas encore rattaché : son parent sert seulement à l'aperçu de l'héritage et de l'icône.
+    partial void OnSelectedLocationChanged(Option<FolderNode>? value)
+    {
+        if (value is not null && IsNew)
+        {
+            _node.Parent = value.Value;
+            RefreshInherited();
+            OnPropertyChanged(nameof(PreviewIcon));
+        }
+    }
+
+    public FolderNode? ChosenParent => IsNew ? SelectedLocation?.Value : null;
     private T Add<T>(T field) where T : InheritableFieldBase
     {
         _fields.Add(field);

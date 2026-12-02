@@ -71,10 +71,10 @@ public sealed class ShellCommands(AppHost host) : IShellCommands
                 return;
             }
 
-            if (addTo is not null)
+            if ((viewModel.ChosenParent ?? addTo) is { } parent)
             {
-                SessionTreeOperations.Add(addTo, node);
-                addTo.IsExpanded = true;
+                SessionTreeOperations.Add(parent, node);
+                parent.IsExpanded = true;
             }
 
             await host.Get<IDocumentSaver>().SaveAsync();
