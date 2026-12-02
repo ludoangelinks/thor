@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MremoteLP.App.Services;
+using MremoteLP.App.Services.Updates;
 using MremoteLP.Core;
 using MremoteLP.Core.Logging;
 using MremoteLP.Core.Persistence;
@@ -17,14 +18,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISessionStore _store;
     private readonly IDocumentSaver _saver;
     private readonly IDialogService _dialogs;
+    private readonly IUpdateService? _updates;
 
     public SettingsViewModel(
         IAppSettingsStore settings,
         IThemeService theme,
         ISessionStore store,
         IDocumentSaver saver,
-        IDialogService dialogs)
+        IDialogService dialogs,
+        IUpdateService? updates = null)
     {
+        _updates = updates;
+        _checkUpdatesOnStartup = settings.Current.CheckUpdatesOnStartup;
         _settings = settings;
         _theme = theme;
         _store = store;
@@ -76,6 +81,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _statusText = string.Empty;
 
+    [ObservableProperty]
+    private bool _checkUpdatesOnStartup;
+
+    public string CurrentVersion => AppVersion.Display;
+
+    private bool CanCheckUpdates() => _updates is not null;
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdates))]
+    private Task CheckUpdatesAsync() => _updates!.CheckAndPromptAsync(true);
+
     [RelayCommand]
     private void BrowseSessionsFile()
     {
@@ -108,6 +123,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             current.TerminalCopyOnSelect = CopyOnSelect;
             current.TerminalRightClickPaste = RightClickPaste;
             current.TerminalHighlighting = Highlighting;
+            current.CheckUpdatesOnStartup = CheckUpdatesOnStartup;
             await _settings.SaveAsync();
             _theme.Apply(current.Theme);
             await SaveKeepAliveAsync();

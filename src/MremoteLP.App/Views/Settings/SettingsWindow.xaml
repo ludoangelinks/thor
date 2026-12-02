@@ -33,7 +33,10 @@
                         </DockPanel>
                         <TextBlock Text="{Binding DefaultSessionsFile, StringFormat='Vide : emplacement par défaut ({0}). Pris en compte au prochain démarrage.'}"
                                    Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,12" />
-                        <CheckBox Content="Restaurer les onglets ouverts au démarrage" IsChecked="{Binding RestoreTabs}" />
+                        <CheckBox Content="Restaurer les onglets ouverts au démarrage" IsChecked="{Binding RestoreTabs}" Margin="0,0,0,6" />
+                        <CheckBox Content="Vérifier les mises à jour au démarrage" IsChecked="{Binding CheckUpdatesOnStartup}" Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding CurrentVersion, StringFormat='Version : {0}'}" Margin="0,0,0,6" />
+                        <Button Content="Rechercher des mises à jour" Command="{Binding CheckUpdatesCommand}" HorizontalAlignment="Left" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

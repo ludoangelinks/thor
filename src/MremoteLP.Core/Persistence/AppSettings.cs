@@ -21,6 +21,8 @@ public class AppSettings
     public bool TreePaneCollapsed { get; set; }
     public bool ShowFavoritesOnly { get; set; }
     public WindowPlacementSettings? Window { get; set; }
+    public bool CheckUpdatesOnStartup { get; set; } = true;
+    public string? SkippedUpdateVersion { get; set; }
 }
 
 public interface IAppSettingsStore

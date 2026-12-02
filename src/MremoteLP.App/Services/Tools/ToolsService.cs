@@ -1,5 +1,6 @@
 using System.Windows;
 using MremoteLP.App.Composition;
+using MremoteLP.App.Services.Updates;
 using MremoteLP.App.ViewModels.Import;
 using MremoteLP.App.ViewModels.Settings;
 using MremoteLP.App.ViewModels.Sftp;
@@ -114,7 +115,7 @@ public sealed class ToolsService(AppHost host) : IToolsService
         var saver = host.Get<IDocumentSaver>();
         var store = host.Get<ISessionStore>();
         var master = host.Get<IMasterPasswordService>();
-        var settings = new SettingsViewModel(host.Get<IAppSettingsStore>(), host.Get<IThemeService>(), store, saver, dialogs);
+        var settings = new SettingsViewModel(host.Get<IAppSettingsStore>(), host.Get<IThemeService>(), store, saver, dialogs, host.Get<IUpdateService>());
         var security = new SecuritySettingsViewModel(master, dialogs);
         var profiles = new CredentialProfilesViewModel(store, host.Get<ISecretProtector>(), saver, dialogs);
         _settingsWindow = new SettingsWindow(settings, security, profiles);

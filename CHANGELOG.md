@@ -2,8 +2,14 @@
 
 La version est définie dans `Directory.Build.props` (`<Version>`), affichée dans la barre de titre et les
 paramètres, et visible dans les propriétés de `MremoteLP.exe` (onglet Détails).
-Avant de partager un exe : `.\build.ps1 -Bump patch` (correctif), `-Bump minor` (fonctionnalité) ou `-Bump major`,
-puis ajouter une section ci-dessous et créer le tag git `vX.Y.Z`.
+Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bump minor -Release`
+(`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
+exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
+
+## 1.2.0 — 2026-12-02
+
+- Mise à jour automatique : vérification des releases GitHub au démarrage (désactivable dans Paramètres) et bouton « Rechercher des mises à jour » ; téléchargement vérifié (SHA-256), remplacement de l'exe et redémarrage.
+- `build.ps1 -Release` publie la release GitHub (tag, exe, notes du CHANGELOG).
 
 ## 1.1.1 — 2026-12-02
 
