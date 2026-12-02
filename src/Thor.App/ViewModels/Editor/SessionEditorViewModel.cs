@@ -79,10 +79,10 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         Domain = Add(new InheritableField<string>(nameof(s.Domain), "Domaine", s.Domain));
         Password = Add(new SecretField(nameof(s.PasswordEnc), "Mot de passe", s.PasswordEnc));
         Passphrase = Add(new SecretField(nameof(s.PrivateKeyPassphraseEnc), "Phrase secrète de la clé", s.PrivateKeyPassphraseEnc));
-        if (isNew)
+        if (isNew && node is FolderNode)
         {
-            Username.Inherit = false;
-            Password.Inherit = false;
+            Port.Inherit = false;
+            Port.Value = ConnectionDefaults.ProtocolDefaultPort;
         }
 
         SshAuth = Add(new InheritableField<SshAuthMethod>(nameof(s.SshAuthMethod), "Authentification", s.SshAuthMethod));
@@ -339,7 +339,7 @@ public sealed partial class SessionEditorViewModel : ObservableObject
             return "Le nom du dossier est obligatoire.";
         }
 
-        if (!Port.Inherit && Port.Value is < 1 or > 65535)
+        if (!Port.Inherit && Port.Value is < 0 or > 65535)
         {
             return "Le port doit être compris entre 1 et 65535.";
         }

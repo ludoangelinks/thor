@@ -105,7 +105,7 @@ public static class NodeIconCatalog
         {
             if (node.Settings.Port is { } port)
             {
-                return port;
+                return port == ConnectionDefaults.ProtocolDefaultPort ? null : port;
             }
         }
         return null;

@@ -21,14 +21,18 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="{Binding Field.Label, RelativeSource={RelativeSource TemplatedParent}}"
                            VerticalAlignment="Center" TextWrapping="Wrap" />
-                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"
-                                  IsEnabled="{Binding Field.Inherit, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Negate}}" />
+                <ContentPresenter x:Name="Editor" Grid.Column="1" VerticalAlignment="Center" />
                 <CheckBox Grid.Column="2" Content="Hériter" Margin="12,0,0,0" MinWidth="0"
                           IsChecked="{Binding Field.Inherit, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" FontSize="11" Opacity="0.6" Margin="0,2,0,0" TextWrapping="Wrap"
                            Text="{Binding Field.InheritedText, RelativeSource={RelativeSource TemplatedParent}}"
                            Visibility="{Binding Field.Inherit, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}" />
             </Grid>
+            <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding Field.Inherit, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                    <Setter TargetName="Editor" Property="Opacity" Value="0.6" />
+                </DataTrigger>
+            </ControlTemplate.Triggers>
         </ControlTemplate>
     </ContentControl.Template>
 </ContentControl>

@@ -118,6 +118,13 @@ public sealed class InheritanceResolver(ISessionStore store) : IInheritanceResol
             if (!(isStart && skipOwnValue))
             {
                 var own = SettingsProps[field].GetValue(level.Settings);
+                if (field == nameof(ConnectionSettings.Port) && own is ConnectionDefaults.ProtocolDefaultPort)
+                {
+                    var where = isStart ? "valeur propre" : $"dossier « {level.Name} »";
+                    return new InheritedValue(DefaultFor(node, field), new InheritanceSource(
+                        isStart ? InheritanceSourceKind.Own : InheritanceSourceKind.Folder, level.Id, $"Port par défaut du protocole ({where})"));
+                }
+
                 if (own is not null)
                 {
                     return new InheritedValue(own, isStart

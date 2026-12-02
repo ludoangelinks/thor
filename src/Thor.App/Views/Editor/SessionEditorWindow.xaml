@@ -12,6 +12,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:NegateBoolConverter x:Key="Negate" />
         <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
+        <conv:ZeroAsEmptyConverter x:Key="ZeroAsEmpty" />
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
@@ -49,10 +50,11 @@
                     <ui:TextBox Grid.Column="1" x:Name="HostBox" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
                 <local:InheritableFieldPresenter Field="{Binding Port}">
-                    <ui:TextBox Text="{Binding Port.Value}" />
+                    <ui:TextBox Text="{Binding Port.Value, Converter={StaticResource ZeroAsEmpty}, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Port par défaut du protocole" />
                 </local:InheritableFieldPresenter>
                 <local:InheritableFieldPresenter Field="{Binding Username}">
-                    <ui:TextBox Text="{Binding Username.Value}" />
+                    <ui:TextBox Text="{Binding Username.Value, UpdateSourceTrigger=PropertyChanged}" />
                 </local:InheritableFieldPresenter>
                 <local:InheritableFieldPresenter Field="{Binding Password}">
                     <PasswordBox Tag="pw" PasswordChanged="OnSecretChanged" />
@@ -102,33 +104,33 @@
                                           SelectedValuePath="Value" SelectedValue="{Binding SshAuth.Value}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding KeyPath}">
-                                <ui:TextBox Text="{Binding KeyPath.Value}" PlaceholderText="C:\Users\…\.ssh\id_ed25519" />
+                                <ui:TextBox Text="{Binding KeyPath.Value, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="C:\Users\…\.ssh\id_ed25519" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding Passphrase}">
                                 <PasswordBox Tag="pp" PasswordChanged="OnSecretChanged" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding KeepAlive}">
-                                <ui:TextBox Text="{Binding KeepAlive.Value}" />
+                                <ui:TextBox Text="{Binding KeepAlive.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding TermType}">
-                                <ui:TextBox Text="{Binding TermType.Value}" />
+                                <ui:TextBox Text="{Binding TermType.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding ShowRdp, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="RDP" FontWeight="SemiBold" Margin="0,4,0,8" />
                             <local:InheritableFieldPresenter Field="{Binding Domain}">
-                                <ui:TextBox Text="{Binding Domain.Value}" />
+                                <ui:TextBox Text="{Binding Domain.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding RdpResolution}">
                                 <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ResolutionOptions}" DisplayMemberPath="Label"
                                           SelectedValuePath="Value" SelectedValue="{Binding RdpResolution.Value}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding RdpWidth}">
-                                <ui:TextBox Text="{Binding RdpWidth.Value}" />
+                                <ui:TextBox Text="{Binding RdpWidth.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding RdpHeight}">
-                                <ui:TextBox Text="{Binding RdpHeight.Value}" />
+                                <ui:TextBox Text="{Binding RdpHeight.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding RdpNla}">
                                 <CheckBox IsChecked="{Binding RdpNla.Value}" />
@@ -158,7 +160,7 @@
                                           SelectedValuePath="Value" SelectedValue="{Binding WebScheme.Value}" />
                             </local:InheritableFieldPresenter>
                             <local:InheritableFieldPresenter Field="{Binding WebPath}">
-                                <ui:TextBox Text="{Binding WebPath.Value}" />
+                                <ui:TextBox Text="{Binding WebPath.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
                         </StackPanel>
 

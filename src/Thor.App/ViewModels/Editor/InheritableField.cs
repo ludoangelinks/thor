@@ -35,6 +35,7 @@ public sealed partial class InheritableField<T> : InheritableFieldBase
 {
     private T? _inheritedValue;
     private bool _hasInherited;
+    private bool _applyingInherited;
 
     [ObservableProperty]
     private T _value = default!;
@@ -65,7 +66,7 @@ public sealed partial class InheritableField<T> : InheritableFieldBase
         InheritedText = $"Hérité : {Describe(_inheritedValue)} — {inherited.Source.Label}";
         if (Inherit)
         {
-            Value = _inheritedValue!;
+            ShowInherited();
         }
         else if (Value is null && _inheritedValue is not null)
         {
@@ -77,7 +78,29 @@ public sealed partial class InheritableField<T> : InheritableFieldBase
     {
         if (value && _hasInherited)
         {
+            ShowInherited();
+        }
+    }
+
+    /// <summary>La valeur héritée sert de proposition : la modifier décoche « Hériter ».</summary>
+    partial void OnValueChanged(T value)
+    {
+        if (Inherit && !_applyingInherited && !EqualityComparer<T>.Default.Equals(value, _inheritedValue))
+        {
+            Inherit = false;
+        }
+    }
+
+    private void ShowInherited()
+    {
+        _applyingInherited = true;
+        try
+        {
             Value = _inheritedValue!;
+        }
+        finally
+        {
+            _applyingInherited = false;
         }
     }
 
@@ -102,8 +125,19 @@ public sealed partial class SecretField : InheritableFieldBase
         Inherit = own is null;
     }
 
-    /// <summary>Nouvelle saisie (null = inchangé).</summary>
-    public string? Pending { get; set; }
+    /// <summary>Nouvelle saisie (null = inchangé) ; une saisie décoche « Hériter ».</summary>
+    public string? Pending
+    {
+        get;
+        set
+        {
+            field = value;
+            if (!string.IsNullOrEmpty(value))
+            {
+                Inherit = false;
+            }
+        }
+    }
 
     public bool HasStored => !string.IsNullOrEmpty(_stored);
 

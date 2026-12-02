@@ -18,6 +18,9 @@ public static class ConnectionDefaults
     public const string WebScheme = "https";
     public const string WebPath = "/";
 
+    /// <summary>Port 0 enregistré : port par défaut du protocole, sans hériter du dossier parent.</summary>
+    public const int ProtocolDefaultPort = 0;
+
     public static int DefaultPort(ProtocolKind protocol, string? webScheme) => protocol switch
     {
         ProtocolKind.Ssh => 22,

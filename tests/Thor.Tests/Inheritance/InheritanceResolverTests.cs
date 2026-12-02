@@ -25,6 +25,21 @@ public class InheritanceResolverTests
     }
 
     [Fact]
+    public async Task Resolve_FolderWithProtocolDefaultPort_StopsPortInheritance()
+    {
+        using var fx = await StoreFixture.CreateAsync();
+        var session = fx.Store.Document.FindSession(TestDocuments.WebId)!;
+        var folder = new FolderNode { Name = "Client", Settings = { Port = ConnectionDefaults.ProtocolDefaultPort } };
+        Thor.Core.Persistence.SessionTreeOperations.Add(session.Parent!, folder);
+        Thor.Core.Persistence.SessionTreeOperations.Move(session, folder, 0);
+
+        var resolved = new InheritanceResolver(fx.Store).Resolve(session);
+
+        Assert.Equal(22, resolved.Port);
+        Assert.Equal(InheritanceSourceKind.Folder, resolved.Sources[nameof(ConnectionSettings.Port)].Kind);
+    }
+
+    [Fact]
     public async Task Resolve_WebHostWithFullUrl_SplitsSchemeHostPortAndPath()
     {
         using var fx = await StoreFixture.CreateAsync();

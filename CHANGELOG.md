@@ -6,6 +6,14 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.3 — 2026-12-02
+
+- Éditeur : la valeur héritée affichée dans un champ sert de proposition ; il suffit de la modifier (saisie,
+  case, liste ou mot de passe) pour que « Hériter » se décoche, sans décocher la case avant.
+- Nouveau dossier : le port n'est plus hérité ; il reste vide (« Port par défaut du protocole »), donc les
+  sessions du dossier utilisent 22, 3389 ou 443 selon leur protocole, même sous un dossier importé qui impose un port.
+- Nouvelle session : identifiant et mot de passe reprennent l'héritage du dossier ou du profil au lieu d'être vidés.
+
 ## 1.5.2 — 2026-12-02
 
 - Recherche : le nom d'un dossier (un client, par exemple) trouve toutes les sessions qu'il contient, y compris
