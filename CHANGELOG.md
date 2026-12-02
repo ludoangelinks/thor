@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.2 — 2026-12-02
+
+- Recherche : le nom d'un dossier (un client, par exemple) trouve toutes les sessions qu'il contient, y compris
+  dans ses sous-dossiers ; il se combine avec les autres mots (« decotec fil003 »).
+
 ## 1.5.1 — 2026-12-02
 
 - Thème : le passage clair/sombre s'applique aussi aux fenêtres déjà ouvertes (Paramètres restait sombre).
