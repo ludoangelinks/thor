@@ -8,6 +8,14 @@ Gestionnaire de connexions SSH / RDP / Web / SFTP pour Windows (WPF, .NET 10), d
 - WebView2 Runtime (terminal, onglets Web) : <https://developer.microsoft.com/microsoft-edge/webview2/>. S'il est absent, l'application affiche un message dans l'onglet concerné.
 - L'exécutable est autonome : aucun runtime .NET à installer.
 
+## Installation
+
+1. Télécharger `Thor.exe` depuis la dernière release : <https://github.com/ludoangelinks/thor/releases/latest/download/Thor.exe>.
+2. Le placer dans un dossier où l'utilisateur peut écrire (par exemple `%LOCALAPPDATA%\Programs\Thor\`), sinon la mise à jour automatique ouvre seulement la page de la release.
+3. Le lancer ; si SmartScreen s'affiche : « Informations complémentaires » puis « Exécuter quand même ».
+
+Les versions suivantes s'installent ensuite toutes seules (vérification au démarrage, ou Paramètres › « Rechercher des mises à jour »).
+
 ## Compilation
 
 SDK .NET 10 requis (trouvé dans `%LOCALAPPDATA%\Microsoft\dotnet` puis dans le PATH).
