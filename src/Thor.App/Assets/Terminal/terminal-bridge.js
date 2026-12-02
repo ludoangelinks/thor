@@ -3,12 +3,12 @@
   'use strict';
 
   var DARK = {
-    background: '#1e1e1e', foreground: '#d4d4d4', cursor: '#d4d4d4', selectionBackground: '#264f78',
+    background: '#23272e', foreground: '#d4d4d4', cursor: '#d4d4d4', selectionBackground: '#264f78',
     black: '#3b3b3b', red: '#e06c75', green: '#98c379', yellow: '#e5c07b', blue: '#61afef', magenta: '#c678dd', cyan: '#56b6c2', white: '#d4d4d4',
     brightBlack: '#7f848e', brightRed: '#ff6b6b', brightGreen: '#a8e67a', brightYellow: '#ffd866', brightBlue: '#7cb8ff', brightMagenta: '#e599f7', brightCyan: '#7fdbca', brightWhite: '#ffffff'
   };
   var LIGHT = {
-    background: '#ffffff', foreground: '#1e1e1e', cursor: '#1e1e1e', selectionBackground: '#add6ff',
+    background: '#f5f6f8', foreground: '#1e1e1e', cursor: '#1e1e1e', selectionBackground: '#add6ff',
     black: '#1e1e1e', red: '#c62828', green: '#2e7d32', yellow: '#a66f00', blue: '#1565c0', magenta: '#8e24aa', cyan: '#00838f', white: '#6b6b6b',
     brightBlack: '#757575', brightRed: '#d32f2f', brightGreen: '#2e7d32', brightYellow: '#b26a00', brightBlue: '#0d47a1', brightMagenta: '#7b1fa2', brightCyan: '#006064', brightWhite: '#1e1e1e'
   };
