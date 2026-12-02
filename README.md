@@ -1,0 +1,123 @@
+# MremoteLP
+
+Gestionnaire de connexions SSH / RDP / Web / SFTP pour Windows (WPF, .NET 10), dans l'esprit de mRemoteNG et MobaXterm.
+
+## Prérequis
+
+- Windows 10 22H2 ou Windows 11, x64.
+- WebView2 Runtime (terminal, onglets Web) : <https://developer.microsoft.com/microsoft-edge/webview2/>. S'il est absent, l'application affiche un message dans l'onglet concerné.
+- L'exécutable est autonome : aucun runtime .NET à installer.
+
+## Compilation
+
+SDK .NET 10 requis (trouvé dans `%LOCALAPPDATA%\Microsoft\dotnet` puis dans le PATH).
+
+```powershell
+.\build.ps1                 # publie dist\MremoteLP.exe (single-file, autonome, win-x64)
+.\build.ps1 -RunTests       # lance d'abord les tests
+.\build.ps1 -DryRun         # affiche les commandes sans rien exécuter
+```
+
+Codes de sortie : 0 OK, 1 dotnet introuvable, 2 tests KO, 3 publication KO, 4 exe absent.
+
+La publication est en ReadyToRun (démarrage plus rapide) avec les bibliothèques natives incluses : l'exe pèse environ 195 Mio et `dist\` ne contient que `MremoteLP.exe`. Le tout premier lancement extrait les bibliothèques natives (environ 4 s), les suivants démarrent en environ 2 s.
+
+L'exécutable n'est pas signé : SmartScreen peut afficher un avertissement. Cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
+
+### Interop RDP
+
+Les assemblies `lib\MSTSCLib.dll` et `lib\AxMSTSCLib.dll` (équivalent tlbimp/aximp) se régénèrent avec `tools\gen-rdp-interop.ps1`, à lancer avec `powershell.exe` 5.1 (pas pwsh).
+
+## Emplacements des données
+
+| Donnée | Emplacement |
+|---|---|
+| Sessions | `%APPDATA%\MremoteLP\sessions.json` (chemin configurable dans Paramètres, y compris un partage réseau) |
+| Paramètres | `%APPDATA%\MremoteLP\settings.json` |
+| Sauvegardes (10 conservées) | `%APPDATA%\MremoteLP\backups\` |
+| Clé mémorisée (DPAPI) | `%APPDATA%\MremoteLP\masterkey.dpapi` |
+| Surcharge des types MobaXterm | `%APPDATA%\MremoteLP\mobaxterm-types.json` |
+| Logs quotidiens | `%LOCALAPPDATA%\MremoteLP\logs\app-yyyyMMdd.log` (jamais de secret) |
+| Données WebView2 | `%LOCALAPPDATA%\MremoteLP\WebView2` |
+| Fichiers temporaires | `%TEMP%\MremoteLP` |
+
+## Mot de passe maître
+
+Optionnel. Deux modes :
+
+- `default` : protection par défaut, sans saisie (clé dérivée d'une constante interne ; protège contre la lecture directe du fichier, pas contre un attaquant qui connaît l'application).
+- `master` : les secrets sont chiffrés avec une clé dérivée de votre mot de passe.
+
+Points à connaître :
+
+- « Mémoriser sur ce poste » conserve la clé chiffrée via DPAPI (compte Windows courant) pour ne plus saisir le mot de passe.
+- Sans saisie (ni clé mémorisée), les paramètres de connexion restent lisibles, mais pas les secrets : ils sont demandés à la connexion.
+- Perte du mot de passe = secrets irrécupérables.
+- Activer, changer ou supprimer le mot de passe re-chiffre tous les secrets de façon atomique (document cloné, sauvegarde, remplacement du fichier ; la clé en mémoire ne change qu'après réussite).
+
+## Format des secrets
+
+`enc:v1:` + base64(nonce 12 o | texte chiffré | tag 16 o), AES-256-GCM, clé dérivée par PBKDF2-SHA256 (600 000 itérations, sel 16 o stocké dans `sessions.json`).
+
+## Raccourcis
+
+| Raccourci | Action |
+|---|---|
+| Ctrl+K | Palette de commandes |
+| Ctrl+Tab | Onglet suivant |
+| Ctrl+W | Fermer l'onglet |
+| Ctrl+Shift+T | Rouvrir le dernier onglet fermé |
+
+Dans le terminal, ces raccourcis sont relayés à l'application plutôt que transmis à la session.
+
+## Import
+
+- mRemoteNG (`confCons.xml`) : mots de passe importés (moteur AES-GCM et ancien format CBC, fichier protégé ou chiffré), re-chiffrés immédiatement.
+- MobaXterm (`.ini`, `.mxtsessions`) : sans les mots de passe. Les codes de type (109 SSH, 91 RDP, 151 navigateur) sont à valider sur des fichiers réels ; les entrées non validées génèrent un avertissement. Surcharge possible via `%APPDATA%\MremoteLP\mobaxterm-types.json` :
+
+```json
+[{"code":109,"protocol":"ssh","hostIndex":1,"portIndex":2,"userIndex":3,"label":"SSH","validated":true}]
+```
+
+Les types inconnus sont ignorés et listés dans le rapport.
+
+## Checklist de tests manuels
+
+### Déjà vérifié sur l'exe publié
+
+- Démarrage sans création du dossier WebView2 avant le premier onglet Web.
+- Web : certificat auto-signé (TOFU) demandé, accepté puis mémorisé ; refus → page « Certificat refusé », « Actualiser » redemande.
+- Terminal xterm.js chargé depuis les ressources embarquées ; échec de connexion SSH affiché avec bouton de reconnexion.
+- RDP : contrôle ActiveX chargé depuis l'exe unique, dialogue d'identifiants, fond sombre pendant la connexion, négociation jusqu'à NLA sur 127.0.0.2.
+- Palette Ctrl+K, éditeur de session, paramètres, état de sécurité, assistant d'import MobaXterm (aperçu + rapport).
+- Journaux sans secret (`enc:v1:`, `password=` absents).
+
+### Reste à vérifier en conditions réelles
+
+- [ ] SSH : mot de passe, clé OpenSSH (avec/sans passphrase), keyboard-interactive, clé PPK (lue nativement par SSH.NET ; sinon message de conversion PuTTYgen).
+- [ ] TOFU : première empreinte demandée puis mémorisée ; changement d'empreinte signalé.
+- [ ] Terminal : copier, coller, recherche, redimensionnement, changement de police.
+- [ ] Coloration syntaxique (Paramètres › Terminal) sur un vrai serveur : invite, commande saisie, mots-clés, IP ; vim/htop non altérés.
+- [ ] Keepalive et reconnexion après coupure.
+- [ ] RDP : NLA, redimensionnement dynamique, déconnexion (motif affiché) + reconnexion, plein écran, presse-papiers, lecteurs.
+- [ ] Web : certificat auto-signé accepté puis mémorisé ; changement d'empreinte signalé ; console ESXi (wss) ; « ouvrir dans le navigateur système ».
+- [ ] SFTP : navigation, upload, download, glisser-déposer, chmod, annulation d'un transfert.
+- [ ] Rebond (jump host) en SSH, RDP et Web.
+- [ ] Tunnels -L, -R, -D et vue des tunnels actifs.
+- [ ] Imports mRemoteNG et MobaXterm.
+- [ ] Mot de passe maître : activer, changer, supprimer, mémoriser/oublier.
+- [ ] Conflit multi-poste (sessions.json modifié ailleurs).
+- [ ] Détachement d'un onglet dans une fenêtre.
+- [ ] Restauration des onglets au démarrage.
+- [ ] Airspace : menus, palette et dialogues visibles au-dessus d'un onglet RDP.
+- [ ] WebView2 absent : message explicite.
+
+Pour un test SSH local rapide : activer le serveur OpenSSH de Windows (Paramètres › Fonctionnalités facultatives) ou `sudo apt install openssh-server` dans WSL, puis `ssh <utilisateur>@localhost` dans la barre de connexion rapide.
+
+## Limites connues
+
+- SSH demande les identifiants avant de vérifier que l'hôte répond.
+- Pendant la saisie des identifiants NLA proposée par Windows (mot de passe vide), le dialogue « Sécurité Windows » est hébergé par le contrôle RDP.
+- Codes de type MobaXterm (109 = SSH, 91 = RDP, 151 = navigateur) non validés sur de vrais fichiers : surcharge possible dans `%APPDATA%\MremoteLP\mobaxterm-types.json`.
+- Import mRemoteNG : seuls l'identifiant, le domaine et le mot de passe des dossiers sont transmis aux sessions enfants.
+- Pas d'icône d'application ; les boutons-icônes de la barre d'outils n'ont pas de nom d'accessibilité.

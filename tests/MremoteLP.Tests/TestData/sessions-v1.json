@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "security": {
+    "mode": "default",
+    "algorithm": "AES-256-GCM",
+    "kdf": "PBKDF2-HMAC-SHA256",
+    "algorithmVersion": 1,
+    "iterations": 600000,
+    "salt": "q83vEjRWeJq83vEjRWeJqw=="
+  },
+  "profiles": [
+    {
+      "id": "6f1c0b7e-0000-4000-8000-000000000001",
+      "name": "Admin domaine",
+      "username": "admin",
+      "domain": "CORP",
+      "passwordEnc": "enc:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  ],
+  "nodes": [
+    {
+      "type": "folder",
+      "id": "00000000-0000-0000-0000-000000000002",
+      "name": "Clients",
+      "isExpanded": true,
+      "settings": {
+        "credentialProfileId": "6f1c0b7e-0000-4000-8000-000000000001",
+        "color": "#2E7D32"
+      },
+      "children": [
+        {
+          "type": "session",
+          "id": "00000000-0000-0000-0000-000000000010",
+          "name": "bastion",
+          "protocol": "ssh",
+          "host": "bastion.corp.local",
+          "settings": { "username": "jump" }
+        },
+        {
+          "type": "session",
+          "id": "00000000-0000-0000-0000-000000000011",
+          "name": "srv-web-01",
+          "protocol": "ssh",
+          "host": "10.0.0.5",
+          "isFavorite": true,
+          "settings": {
+            "port": 2222,
+            "sshAuthMethod": "privateKey",
+            "privateKeyPath": "C:\\Users\\x\\.ssh\\id_ed25519"
+          },
+          "tunnels": [
+            {
+              "id": "00000000-0000-0000-0000-000000000020",
+              "kind": "local",
+              "bindAddress": "127.0.0.1",
+              "bindPort": 8080,
+              "destinationHost": "localhost",
+              "destinationPort": 80,
+              "autoStart": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "session",
+      "id": "00000000-0000-0000-0000-000000000012",
+      "name": "srv-ad",
+      "protocol": "rdp",
+      "host": "srv-ad.corp.local",
+      "settings": { "rdpUseNla": true, "rdpResolutionMode": "fitToWindow" }
+    }
+  ]
+}

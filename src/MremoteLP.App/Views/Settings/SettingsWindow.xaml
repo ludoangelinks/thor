@@ -1,0 +1,83 @@
+<ui:FluentWindow x:Class="MremoteLP.App.Views.Settings.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:app="clr-namespace:MremoteLP.App"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="Paramètres" Width="780" Height="580" MinWidth="640" MinHeight="460"
+                 WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True">
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </ui:FluentWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="{Binding Source={x:Static app:AppVersion.Display}, StringFormat=Paramètres — MremoteLP {0}}" ShowMinimize="False" ShowMaximize="False" />
+        <TabControl x:Name="Sections" Grid.Row="1" Margin="16,8,16,16">
+            <TabItem Header="Général" x:Name="GeneralTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel DataContext="{Binding Settings}" Margin="12">
+                        <TextBlock Text="Thème" Margin="0,0,0,4" />
+                        <ComboBox SelectedIndex="{Binding ThemeIndex}" Width="220" HorizontalAlignment="Left" Margin="0,0,0,12">
+                            <ComboBoxItem Content="Sombre" />
+                            <ComboBoxItem Content="Clair" />
+                            <ComboBoxItem Content="Système" />
+                        </ComboBox>
+                        <TextBlock Text="Fichier de sessions (sessions.json)" Margin="0,0,0,4" />
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Content="Par défaut" Command="{Binding ResetSessionsFileCommand}" Margin="6,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="Parcourir…" Command="{Binding BrowseSessionsFileCommand}" Margin="6,0,0,0" />
+                            <TextBox Text="{Binding SessionsFilePath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding DefaultSessionsFile, StringFormat='Vide : emplacement par défaut ({0}). Pris en compte au prochain démarrage.'}"
+                                   Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <CheckBox Content="Restaurer les onglets ouverts au démarrage" IsChecked="{Binding RestoreTabs}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Terminal" x:Name="TerminalTab">
+                <StackPanel DataContext="{Binding Settings}" Margin="12">
+                    <TextBlock Text="Police" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+                    <TextBlock Text="Taille de la police" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding FontSize, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                    <CheckBox Content="Copier à la sélection" IsChecked="{Binding CopyOnSelect}" Margin="0,0,0,6" />
+                    <CheckBox Content="Coller au clic droit" IsChecked="{Binding RightClickPaste}" Margin="0,0,0,6" />
+                    <CheckBox Content="Coloration syntaxique (invite, commandes, erreurs, adresses IP…)" IsChecked="{Binding Highlighting}" Margin="0,0,0,12" />
+                    <TextBlock Text="Keepalive SSH (secondes, 0 = désactivé ; valeur globale héritée par les sessions)" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding KeepAliveSeconds, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Sécurité" x:Name="SecurityTab">
+                <StackPanel DataContext="{Binding Security}" Margin="12">
+                    <TextBlock Text="{Binding StatusLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12"
+                               Text="Les mots de passe enregistrés sont chiffrés (AES-256-GCM). Avec un mot de passe maître, ils ne peuvent être lus qu'après saisie de celui-ci ; en cas de perte, ils sont irrécupérables." />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="Activer le mot de passe maître…" Command="{Binding EnableCommand}" Margin="0,0,6,0"
+                                Visibility="{Binding IsDefaultMode, Converter={StaticResource BoolVis}}" />
+                        <Button Content="Changer le mot de passe maître…" Command="{Binding ChangeCommand}" Margin="0,0,6,0"
+                                Visibility="{Binding IsMasterActive, Converter={StaticResource BoolVis}}" />
+                        <Button Content="Supprimer le mot de passe maître…" Command="{Binding DisableCommand}"
+                                Visibility="{Binding IsMasterActive, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Mémoriser sur ce poste" Command="{Binding RememberCommand}" Margin="0,0,6,0"
+                                Visibility="{Binding CanRemember, Converter={StaticResource BoolVis}}" />
+                        <Button Content="Oublier sur ce poste" Command="{Binding ForgetCommand}"
+                                Visibility="{Binding IsRemembered, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Profils d'identifiants" x:Name="ProfilesTab">
+                <ContentPresenter x:Name="ProfilesHost" Margin="12" />
+            </TabItem>
+        </TabControl>
+        <DockPanel Grid.Row="2" Margin="16,0,16,16" DataContext="{Binding Settings}">
+            <Button DockPanel.Dock="Right" Content="Enregistrer" Command="{Binding SaveCommand}" />
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+    </Grid>
+</ui:FluentWindow>

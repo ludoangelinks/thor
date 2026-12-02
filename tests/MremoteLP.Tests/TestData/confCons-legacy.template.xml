@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mrng:Connections xmlns:mrng="http://mremoteng.org" Name="Connections" Export="false" Protected="{{ENC:ThisIsNotProtected}}" ConfVersion="2.5">
+  <Node Name="legacy-ssh" Type="Connection" Descr="" Icon="mRemoteNG" Panel="General" Id="99999999-9999-9999-9999-999999999999" Username="root" Domain="" Password="{{ENC:LegacyPw!}}" Hostname="192.168.1.10" Protocol="SSH2" Port="22" InheritUsername="false" InheritPassword="false" InheritPort="false" />
+  <Node Name="legacy-rdp" Type="Connection" Descr="" Icon="mRemoteNG" Panel="General" Id="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" Username="user" Domain="D" Password="{{ENC:Autre}}" Hostname="192.168.1.11" Protocol="RDP" Port="3389" Resolution="FitToWindow" Colors="Colors32Bit" InheritUsername="false" InheritPassword="false" InheritPort="false" InheritResolution="false" InheritColors="false" />
+</mrng:Connections>

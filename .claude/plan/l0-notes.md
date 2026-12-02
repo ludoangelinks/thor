@@ -1,0 +1,13 @@
+# Décisions prises par L0 (font foi en cas d'écart avec plan.md)
+- Tous les contrats Protocols sont dans le namespace `MremoteLP.Protocols` (pas de sous-namespace `Abstractions`). `IProtocolFactory` est dans `ProtocolRegistry.cs`. Exceptions §5 dans `SecurityContracts.cs`, `SecretFormat` dans `SecretValue.cs`.
+- `UnsupportedSchemaVersionException.Version`, `SessionFileCorruptException.Path` exposées ; messages FR sans secret. `SecretsLockedException` et `InvalidMasterPasswordException` ont un constructeur sans paramètre.
+- `SessionDocument.RootId` = 00000000-0000-0000-0000-000000000001. `ConnectionDefaults` expose des constantes (`SshAuth`, `RdpResolution`, `RdpAudio`…) et `DefaultPort(...)`.
+- `ImportPreview` : `SourceName`, `SourceFile`, `Root`, `Items` en `required init` ; `SessionCount`, `FolderCount`, `IgnoredCount` en `init`.
+- `ActiveTunnel.Display` rend `-L/-R host:port → dest:port` ou `-D host:port`. `JumpChainLease` expose `LocalHost`, `LocalPort` ; libération idempotente.
+- `TransferItem.TotalBytes` a un setter public (L3 le renseigne après énumération). Progression limitée à 100 ms ; `Percent` et `BytesPerSecond` calculés dans la classe.
+- `ISshConnection.StartTunnelAsync(Core.Model.TunnelDefinition, ct)`.
+- `WebView2RuntimeMissingException` : ctor sans paramètre et ctor(inner) ; message avec URL de téléchargement.
+- `AppHost.Current` singleton statique ; doublon dans `Add`/`AddLazy` → InvalidOperationException ; `AddLazy` met en cache.
+- `App.OnStartup` async : découverte des modules, `Register` de tous, puis `StartupAsync` séquentiels ; `Shutdown()` si aucun module/fenêtre ; `Shutdown(1)` si exception.
+- `Directory.Build.props` : NoWarn MSB3277. `app.manifest` : dpiAwareness PerMonitorV2.
+- `Assets\Terminal\**` en EmbeddedResource, LogicalName `Terminal/<nom>`.
