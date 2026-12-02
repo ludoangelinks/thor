@@ -116,8 +116,4 @@ Pour un test SSH local rapide : activer le serveur OpenSSH de Windows (Paramètr
 
 ## Limites connues
 
-- SSH demande les identifiants avant de vérifier que l'hôte répond.
-- Pendant la saisie des identifiants NLA proposée par Windows (mot de passe vide), le dialogue « Sécurité Windows » est hébergé par le contrôle RDP.
 - Codes de type MobaXterm (109 = SSH, 91 = RDP, 151 = navigateur) non validés sur de vrais fichiers : surcharge possible dans `%APPDATA%\MremoteLP\mobaxterm-types.json`.
-- Import mRemoteNG : seuls l'identifiant, le domaine et le mot de passe des dossiers sont transmis aux sessions enfants.
-- Pas d'icône d'application ; les boutons-icônes de la barre d'outils n'ont pas de nom d'accessibilité.

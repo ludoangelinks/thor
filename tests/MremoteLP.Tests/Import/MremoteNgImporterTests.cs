@@ -1,6 +1,7 @@
 using MremoteLP.Core.Import;
 using MremoteLP.Core.Import.MremoteNg;
 using MremoteLP.Core.Model;
+using MremoteLP.Tests.Support;
 
 namespace MremoteLP.Tests.Import;
 
@@ -103,6 +104,88 @@ public class MremoteNgImporterTests : IDisposable
         Assert.Equal(2, preview.FolderCount);
         Assert.Equal(5, preview.SessionCount);
         Assert.Equal(1, preview.IgnoredCount);
+    }
+
+    private async Task<ImportPreview> PreviewFolders()
+    {
+        var path = Path.Combine(_dir, "folders.xml");
+        File.WriteAllText(path, MremoteNgTestEncryptor.ExpandGcm(Template("confCons-folders.template.xml"), "mR3m"));
+        return await _importer.PreviewAsync(path, new ImportOptions(), _protector);
+    }
+
+    private static FolderNode Folder(ImportPreview preview, string name) =>
+        Assert.IsType<FolderNode>(Flatten(preview.Root).Single(n => n.Name == name));
+
+    [Fact]
+    public async Task Folder_RdpAndPortSettings_Imported()
+    {
+        var s = Folder(await PreviewFolders(), "Serveurs").Settings;
+
+        Assert.Equal(3390, s.Port);
+        Assert.Equal(RdpResolutionMode.Fixed, s.RdpResolutionMode);
+        Assert.Equal(1920, s.RdpWidth);
+        Assert.Equal(1080, s.RdpHeight);
+        Assert.Equal(32, s.RdpColorDepth);
+        Assert.True(s.RdpUseNla);
+        Assert.True(s.RdpRedirectDrives);
+        Assert.False(s.RdpRedirectClipboard);
+        Assert.Equal(RdpAudioMode.Remote, s.RdpAudioMode);
+        Assert.True(s.RdpAdminSession);
+    }
+
+    [Fact]
+    public async Task Folder_InheritFlags_LeaveNull()
+    {
+        var s = Folder(await PreviewFolders(), "Sous-herite").Settings;
+
+        Assert.Null(s.Port);
+        Assert.Null(s.RdpResolutionMode);
+        Assert.Null(s.RdpWidth);
+        Assert.Null(s.RdpHeight);
+        Assert.Null(s.RdpColorDepth);
+        Assert.Null(s.RdpUseNla);
+        Assert.Null(s.RdpRedirectDrives);
+        Assert.Null(s.RdpRedirectClipboard);
+        Assert.Null(s.RdpAudioMode);
+        Assert.Null(s.RdpAdminSession);
+    }
+
+    [Fact]
+    public async Task ChildInheritingFromFolder_ResolvesFolderValues()
+    {
+        var preview = await PreviewFolders();
+        var child = Session(preview, "enfant-herite");
+        Assert.Null(child.Settings.Port);
+        Assert.Null(child.Settings.RdpColorDepth);
+        Assert.Null(child.Settings.RdpUseNla);
+
+        using var fx = await StoreFixture.CreateAsync();
+        var resolved = new MremoteLP.Core.Inheritance.InheritanceResolver(fx.Store).Resolve(child);
+
+        Assert.Equal(3390, resolved.Port);
+        Assert.Equal(32, resolved.RdpColorDepth);
+        Assert.True(resolved.RdpUseNla);
+        Assert.Equal(1920, resolved.RdpWidth);
+        Assert.True(resolved.RdpRedirectDrives);
+        Assert.False(resolved.RdpRedirectClipboard);
+        Assert.Equal(RdpAudioMode.Remote, resolved.RdpAudioMode);
+        Assert.True(resolved.RdpAdminSession);
+    }
+
+    [Fact]
+    public async Task ChildOverrides_KeepOwnValues()
+    {
+        var s = Session(await PreviewFolders(), "enfant-propre").Settings;
+
+        Assert.Equal(3391, s.Port);
+        Assert.Equal(1024, s.RdpWidth);
+        Assert.Equal(768, s.RdpHeight);
+        Assert.Equal(16, s.RdpColorDepth);
+        Assert.False(s.RdpUseNla);
+        Assert.False(s.RdpRedirectDrives);
+        Assert.True(s.RdpRedirectClipboard);
+        Assert.Equal(RdpAudioMode.Local, s.RdpAudioMode);
+        Assert.False(s.RdpAdminSession);
     }
 
     [Fact]

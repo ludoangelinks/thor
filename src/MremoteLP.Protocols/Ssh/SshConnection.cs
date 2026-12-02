@@ -170,6 +170,15 @@ public sealed class SshConnection(ConnectionContext context) : ISshConnection
 
     private async Task ConnectCoreAsync(CancellationToken ct)
     {
+        if (Session.JumpHostChain.Count == 0)
+        {
+            var err = await TcpReachability.CheckAsync(Session.Host, Session.Port, TcpReachability.DefaultTimeout, ct).ConfigureAwait(false);
+            if (err is not null)
+            {
+                throw new SshConnectFailedException(err);
+            }
+        }
+
         _lease = await context.Tunnels.OpenJumpChainAsync(
             Session.JumpHostChain, Session.Host, Session.Port, ConnectionId, Session.Name, context, ct).ConfigureAwait(false);
         _handle = await SshClientFactory.ConnectHandleAsync(Session, _lease.LocalHost, _lease.LocalPort, context, ct).ConfigureAwait(false);

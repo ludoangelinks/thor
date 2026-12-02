@@ -21,28 +21,28 @@
         </Grid.RowDefinitions>
 
         <WrapPanel Margin="0,0,0,4">
-            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding GoUpCommand}" ToolTip="Dossier parent (Retour arrière)">
+            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding GoUpCommand}" ToolTip="Dossier parent (Retour arrière)" AutomationProperties.Name="Dossier parent" AutomationProperties.HelpText="Dossier parent (Retour arrière)">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUp24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Style="{StaticResource PanelButton}" Click="OnHome" ToolTip="Dossier personnel">
+            <ui:Button Style="{StaticResource PanelButton}" Click="OnHome" ToolTip="Dossier personnel" AutomationProperties.Name="Dossier personnel">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="Home24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding RefreshCommand}" ToolTip="Actualiser (F5)">
+            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding RefreshCommand}" ToolTip="Actualiser (F5)" AutomationProperties.Name="Actualiser" AutomationProperties.HelpText="Actualiser (F5)">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding MakeDirectoryCommand}" ToolTip="Nouveau dossier">
+            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding MakeDirectoryCommand}" ToolTip="Nouveau dossier" AutomationProperties.Name="Nouveau dossier">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="FolderAdd24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding UploadFilesCommand}" ToolTip="Envoyer des fichiers ici (ou glisser-déposer depuis l'Explorateur)">
+            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding UploadFilesCommand}" ToolTip="Envoyer des fichiers ici (ou glisser-déposer depuis l'Explorateur)" AutomationProperties.Name="Envoyer des fichiers" AutomationProperties.HelpText="Envoyer des fichiers ici (ou glisser-déposer depuis l'Explorateur)">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUpload24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding DownloadCommand}" ToolTip="Télécharger la sélection vers… (ou glisser vers l'Explorateur)">
+            <ui:Button Style="{StaticResource PanelButton}" Command="{Binding DownloadCommand}" ToolTip="Télécharger la sélection vers… (ou glisser vers l'Explorateur)" AutomationProperties.Name="Télécharger la sélection" AutomationProperties.HelpText="Télécharger la sélection vers… (ou glisser vers l'Explorateur)">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowDownload24" /></ui:Button.Icon>
             </ui:Button>
         </WrapPanel>
 
         <TextBox x:Name="PathBox" Grid.Row="1" Margin="0,0,0,4" FontSize="12" Text="{Binding PathText, UpdateSourceTrigger=PropertyChanged}"
-                 ToolTip="Chemin distant (Entrée pour y aller)" />
+                 ToolTip="Chemin distant (Entrée pour y aller)" AutomationProperties.Name="Chemin distant" AutomationProperties.HelpText="Chemin distant (Entrée pour y aller)" />
 
         <ListBox x:Name="EntriesList" Grid.Row="2" ItemsSource="{Binding Entries}" SelectionMode="Extended"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"

@@ -13,10 +13,10 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="8,4">
-            <ui:Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" ToolTip="Précédent" Margin="0,0,4,0" Click="OnBack">
+            <ui:Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" ToolTip="Précédent" AutomationProperties.Name="Précédent" Margin="0,0,4,0" Click="OnBack">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" ToolTip="Actualiser" Margin="0,0,4,0" Click="OnReload">
+            <ui:Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" ToolTip="Actualiser" AutomationProperties.Name="Actualiser" Margin="0,0,4,0" Click="OnReload">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
             </ui:Button>
             <Button DockPanel.Dock="Right" Content="Ouvrir dans le navigateur" Margin="4,0,0,0" Click="OnOpenExternal"

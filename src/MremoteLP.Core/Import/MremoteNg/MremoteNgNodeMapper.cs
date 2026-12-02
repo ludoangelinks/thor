@@ -24,8 +24,9 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
             var type = Attr(element, "Type");
             if (string.Equals(type, "Container", StringComparison.OrdinalIgnoreCase))
             {
-                var folder = MapFolder(element, name);
-                _items.Add(new ImportItem(itemPath, name, type, null, null, ImportItemStatus.Imported, null, folder.Id));
+                var folder = MapFolder(element, name, out var folderWarning);
+                _items.Add(new ImportItem(itemPath, name, type, null, null,
+                    folderWarning is null ? ImportItemStatus.Imported : ImportItemStatus.Warning, folderWarning, folder.Id));
                 target.Children.Add(folder);
                 folder.Parent = target;
                 MapChildren(element, folder, itemPath, ct);
@@ -42,10 +43,21 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
         }
     }
 
-    private FolderNode MapFolder(XElement e, string name)
+    private FolderNode MapFolder(XElement e, string name, out string? warning)
     {
         var folder = new FolderNode { Name = name, IsExpanded = true };
-        var s = folder.Settings;
+        warning = MapCommon(e, folder.Settings);
+        MapRdp(e, folder.Settings);
+        return folder;
+    }
+
+    private string? MapCommon(XElement e, ConnectionSettings s)
+    {
+        if (!Inherits(e, "Port") && int.TryParse(Attr(e, "Port"), out var port) && port is > 0 and <= 65535)
+        {
+            s.Port = port;
+        }
+
         if (!Inherits(e, "Username"))
         {
             s.Username = NullIfEmpty(Attr(e, "Username"));
@@ -56,12 +68,13 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
             s.Domain = NullIfEmpty(Attr(e, "Domain"));
         }
 
+        string? warning = null;
         if (!Inherits(e, "Password"))
         {
-            s.PasswordEnc = ProtectPassword(e, out _);
+            s.PasswordEnc = ProtectPassword(e, out warning);
         }
 
-        return folder;
+        return warning;
     }
 
     private SessionNode? MapSession(XElement e, string name, string path, FolderNode parent)
@@ -85,27 +98,7 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
             Notes = NullIfEmpty(Attr(e, "Descr")),
         };
         var s = session.Settings;
-        if (!Inherits(e, "Port") && int.TryParse(Attr(e, "Port"), out var port) && port is > 0 and <= 65535)
-        {
-            s.Port = port;
-        }
-
-        if (!Inherits(e, "Username"))
-        {
-            s.Username = NullIfEmpty(Attr(e, "Username"));
-        }
-
-        if (!Inherits(e, "Domain"))
-        {
-            s.Domain = NullIfEmpty(Attr(e, "Domain"));
-        }
-
-        string? warning = null;
-        if (!Inherits(e, "Password"))
-        {
-            s.PasswordEnc = ProtectPassword(e, out warning);
-        }
-
+        var warning = MapCommon(e, s);
         if (kind == ProtocolKind.Web)
         {
             s.WebScheme = scheme;

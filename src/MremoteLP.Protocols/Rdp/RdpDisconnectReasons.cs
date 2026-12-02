@@ -37,12 +37,19 @@ public static class RdpDisconnectReasons
         [2823] = "Le compte est verrouillé ou désactivé.",
         [3078] = "Erreur de décompression des données.",
         [3080] = "Erreur de décompression des données.",
-        [3335] = "Le serveur a refusé la connexion (nombre maximal de sessions atteint ?).",
-        [3847] = "Le serveur exige l'authentification au niveau réseau (NLA).",
+        [2055] = "Échec de l'ouverture de session : identifiant ou mot de passe incorrect.",
+        [3079] = "Restriction de compte (mot de passe vide refusé, horaires ou postes non autorisés).",
+        [8455] = "Le serveur exige de nouveaux identifiants.",
+        [3335] = "Le compte est verrouillé.",
+        [3591] = "Le compte a expiré.",
+        [3847] = "Le mot de passe a expiré.",
+        [4615] = "Le mot de passe doit être changé avant de se connecter.",
         [3848] = "Échec de l'authentification : le certificat ou le compte n'est pas valide.",
     };
 
     public static bool IsNormalDisconnect(int reason) => reason is 0 or 1 or 2 or 3;
+
+    public static bool IsAuthenticationFailure(int reason) => reason is 2055 or 2567 or 3079 or 8455;
 
     public static string? TryGet(int reason) => Table.GetValueOrDefault(reason);
 

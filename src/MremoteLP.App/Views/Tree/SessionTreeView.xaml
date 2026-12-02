@@ -120,7 +120,7 @@
                                 <DockPanel>
                                     <Border x:Name="Indicator" DockPanel.Dock="Left" Width="3" Height="14" CornerRadius="1.5"
                                             Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden" />
-                                    <ToggleButton x:Name="Expander" DockPanel.Dock="Left" Style="{StaticResource ChevronToggle}" ClickMode="Press"
+                                    <ToggleButton x:Name="Expander" DockPanel.Dock="Left" Style="{StaticResource ChevronToggle}" ClickMode="Press" AutomationProperties.Name="Développer ou réduire"
                                                   IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                                     <ContentPresenter x:Name="PART_Header" ContentSource="Header" VerticalAlignment="Center" />
                                 </DockPanel>
@@ -167,7 +167,7 @@
             <ui:TextBox x:Name="SearchBox" PlaceholderText="Rechercher une session…" ClearButtonEnabled="True"
                         Text="{Binding Search.Query, UpdateSourceTrigger=PropertyChanged}"
                         Height="36" VerticalContentAlignment="Center" />
-            <ToggleButton Grid.Column="1" Margin="6,0,0,0" ToolTip="Afficher uniquement les favoris" Style="{StaticResource IconToggleButton}"
+            <ToggleButton Grid.Column="1" Margin="6,0,0,0" ToolTip="Afficher uniquement les favoris" AutomationProperties.Name="Afficher uniquement les favoris" Style="{StaticResource IconToggleButton}"
                           IsChecked="{Binding Search.FavoritesOnly, Mode=TwoWay}">
                 <ui:SymbolIcon Symbol="Star24" FontSize="16" />
             </ToggleButton>

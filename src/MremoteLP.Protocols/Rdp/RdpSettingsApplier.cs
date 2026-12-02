@@ -1,5 +1,6 @@
 using AxMSTSCLib;
 using MremoteLP.Core.Inheritance;
+using MremoteLP.Core.Logging;
 using MremoteLP.Core.Model;
 using MremoteLP.Core.Security;
 using MSTSCLib;
@@ -45,20 +46,44 @@ internal static class RdpSettingsApplier
         advanced.SmartSizing = false;
         advanced.allowBackgroundInput = 1;
 
-        if (password is { IsEmpty: false })
+        var plain = password is { IsEmpty: false } ? password.Reveal() : string.Empty;
+        if (rdp.GetOcx() is IMsTscNonScriptable nonScriptable)
         {
-            var plain = password.Reveal();
-            if (rdp.GetOcx() is IMsTscNonScriptable nonScriptable)
-            {
-                nonScriptable.ClearTextPassword = plain;
-            }
+            nonScriptable.ClearTextPassword = plain;
         }
+
+        DisablePrompts(rdp);
 
         rdp.ColorDepth = NormalizeColorDepth(session.RdpColorDepth);
 
         var (width, height) = ComputeDesktopSize(session, hostSize);
         rdp.DesktopWidth = width;
         rdp.DesktopHeight = height;
+    }
+
+    private static void DisablePrompts(AxMsRdpClient9NotSafeForScripting rdp)
+    {
+        if (rdp.GetOcx() is not { } ocx)
+        {
+            return;
+        }
+
+        TrySet("PromptForCredentials", () => ((IMsRdpClientNonScriptable3)ocx).PromptForCredentials = false);
+        TrySet("PromptForCredsOnClient", () => ((IMsRdpClientNonScriptable4)ocx).PromptForCredsOnClient = false);
+        TrySet("AllowCredentialSaving", () => ((IMsRdpClientNonScriptable4)ocx).AllowCredentialSaving = false);
+        TrySet("AllowPromptingForCredentials", () => ((IMsRdpClientNonScriptable5)ocx).AllowPromptingForCredentials = false);
+    }
+
+    private static void TrySet(string name, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex) when (ex is InvalidCastException or System.Runtime.InteropServices.COMException)
+        {
+            AppLog.Warn("Option RDP indisponible : " + name, ex);
+        }
     }
 
     public static bool WantsFullScreen(ResolvedSession session) =>

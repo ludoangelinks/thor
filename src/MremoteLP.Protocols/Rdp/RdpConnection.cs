@@ -10,6 +10,7 @@ namespace MremoteLP.Protocols;
 /// <summary>Connexion RDP via le contrôle ActiveX mstscax. Tout s'exécute sur le thread UI (STA).</summary>
 public sealed class RdpConnection : IRdpConnection
 {
+    private const int MaxAuthAttempts = 3;
     private readonly ConnectionContext _context;
     private readonly AxMsRdpClient9NotSafeForScripting _rdp;
     private readonly Timer _resizeTimer = new() { Interval = 400 };
@@ -74,19 +75,48 @@ public sealed class RdpConnection : IRdpConnection
         SetState(ConnectionState.Connecting, null);
         try
         {
-            var (username, domain, password) = await ResolveCredentialsAsync(ct);
-            using (password)
+            await ReleaseLeaseAsync();
+            var (server, port) = await ResolveEndpointAsync(ct);
+            if (Session.JumpHostChain.Count == 0)
             {
-                await ReleaseLeaseAsync();
-                var (server, port) = await ResolveEndpointAsync(ct);
-                ct.ThrowIfCancellationRequested();
-                RdpSettingsApplier.Apply(_rdp, Session, server, port, username, domain, password, _hostSize);
+                var err = await TcpReachability.CheckAsync(Session.Host, Session.Port, TcpReachability.DefaultTimeout, ct);
+                if (err is not null)
+                {
+                    throw new InvalidOperationException(err);
+                }
             }
 
-            _connectTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var registration = ct.Register(() => _rdp.BeginInvoke(new Action(CancelConnecting)));
-            _rdp.Connect();
-            await _connectTcs.Task;
+            ct.ThrowIfCancellationRequested();
+            string? retryReason = null;
+            string? lastUsername = null;
+            string? lastDomain = null;
+            for (var attempt = 1; attempt <= MaxAuthAttempts; attempt++)
+            {
+                var (username, domain, password) = await ResolveCredentialsAsync(retryReason, lastUsername, lastDomain, ct);
+                lastUsername = username;
+                lastDomain = domain;
+                using (password)
+                {
+                    RdpSettingsApplier.Apply(_rdp, Session, server, port, username, domain, password, _hostSize);
+                }
+
+                ct.ThrowIfCancellationRequested();
+                _disconnectRequested = false;
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _connectTcs = tcs;
+                using var registration = ct.Register(() => _rdp.BeginInvoke(new Action(CancelConnecting)));
+                try
+                {
+                    _rdp.Connect();
+                    await tcs.Task;
+                    break;
+                }
+                catch (RdpAuthenticationFailedException ex) when (attempt < MaxAuthAttempts)
+                {
+                    await Task.Yield();
+                    retryReason = ex.Message;
+                }
+            }
         }
         catch (OperationCanceledException)
         {
@@ -234,6 +264,12 @@ public sealed class RdpConnection : IRdpConnection
 
         var text = RdpDisconnectReasons.Describe(reason, system);
         LastDisconnectReason = text;
+        if (State == ConnectionState.Connecting && !_disconnectRequested && RdpDisconnectReasons.IsAuthenticationFailure(reason))
+        {
+            _connectTcs?.TrySetException(new RdpAuthenticationFailedException(text));
+            return;
+        }
+
         if (_disconnectRequested || RdpDisconnectReasons.IsNormalDisconnect(reason))
         {
             SetState(ConnectionState.Disconnected, text);
@@ -262,8 +298,29 @@ public sealed class RdpConnection : IRdpConnection
         _connectTcs?.TrySetCanceled();
     }
 
-    private async Task<(string? Username, string? Domain, SecretValue? Password)> ResolveCredentialsAsync(CancellationToken ct)
+    private async Task<(string? Username, string? Domain, SecretValue? Password)> ResolveCredentialsAsync(
+        string? retryReason, string? lastUsername, string? lastDomain, CancellationToken ct)
     {
+        if (retryReason is not null)
+        {
+            var retry = await _context.Interaction.RequestCredentialsAsync(
+                new CredentialRequest(
+                    Session.SessionId == Guid.Empty ? null : Session.SessionId,
+                    Session.Name,
+                    Session.Host,
+                    lastUsername ?? Session.Username,
+                    lastDomain ?? Session.Domain,
+                    true,
+                    retryReason + " Saisissez de nouveau vos identifiants."),
+                ct);
+            if (retry is null)
+            {
+                throw new OperationCanceledException("Saisie des identifiants annulée.");
+            }
+
+            return (retry.Username, retry.Domain, retry.Password);
+        }
+
         var username = Session.Username;
         var domain = Session.Domain;
         SecretValue? password = null;
@@ -357,3 +414,5 @@ public sealed class RdpConnection : IRdpConnection
         StateChanged?.Invoke(this, new ConnectionStateChangedEventArgs(old, newState, message));
     }
 }
+
+internal sealed class RdpAuthenticationFailedException(string message) : InvalidOperationException(message);

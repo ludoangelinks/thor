@@ -50,6 +50,11 @@ public sealed class TunnelManager : ITunnelManager
                 {
                     connectHost = hop.Host;
                     connectPort = hop.Port;
+                    var err = await TcpReachability.CheckAsync(hop.Host, hop.Port, TcpReachability.DefaultTimeout, ct).ConfigureAwait(false);
+                    if (err is not null)
+                    {
+                        throw new SshConnectFailedException(err);
+                    }
                 }
 
                 var handle = await SshClientFactory.ConnectHandleAsync(hop, connectHost, connectPort, context, ct).ConfigureAwait(false);
