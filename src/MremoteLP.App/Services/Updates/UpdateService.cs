@@ -24,7 +24,8 @@ public sealed class UpdateService(IAppSettingsStore settings, IDialogService dia
             var path = Environment.ProcessPath;
             return string.IsNullOrEmpty(typeof(App).Assembly.Location)
                 && !string.IsNullOrEmpty(path)
-                && string.Equals(Path.GetFileName(path), "MremoteLP.exe", StringComparison.OrdinalIgnoreCase)
+                && (string.Equals(Path.GetFileName(path), GitHubReleaseParser.DefaultAssetName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(Path.GetFileName(path), GitHubReleaseParser.LegacyAssetName, StringComparison.OrdinalIgnoreCase))
                 && new UpdateInstaller(path).CanWriteDirectory();
         }
     }

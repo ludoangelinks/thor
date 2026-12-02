@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Publie MremoteLP en exécutable unique (win-x64, autonome) dans dist\MremoteLP.exe.
+  Publie MremoteLP en exécutable unique (win-x64, autonome) dans dist\Thor.exe.
   -Bump patch|minor|major incrémente <Version> de Directory.Build.props avant la publication.
 .NOTES
-  -Release publie ensuite la release GitHub (tag vX.Y.Z, asset MremoteLP.exe, notes extraites de CHANGELOG.md).
+  -Release publie ensuite la release GitHub (tag vX.Y.Z, assets Thor.exe et MremoteLP.exe pour les 1.2.x, notes extraites de CHANGELOG.md).
   Codes de sortie : 0 OK, 1 dotnet introuvable, 2 tests KO, 3 publish KO, 4 exe absent,
   5 gh absent ou non authentifie, 6 section CHANGELOG introuvable ou vide,
   7 tag/release existant ou echec git push / gh release create.
@@ -43,7 +43,10 @@ if (-not $dotnet) {
 $testProject = Join-Path $root 'tests\MremoteLP.Tests\MremoteLP.Tests.csproj'
 $appProject  = Join-Path $root 'src\MremoteLP.App\MremoteLP.App.csproj'
 $dist        = Join-Path $root 'dist'
-$exe         = Join-Path $dist 'MremoteLP.exe'
+$builtExe    = Join-Path $dist 'MremoteLP.exe'
+$exe         = Join-Path $dist 'Thor.exe'
+# Nom de l'asset attendu par les versions 1.2.x (MremoteLP.exe) : publié en plus de Thor.exe pour qu'elles se mettent à jour.
+$legacyAsset = 'MremoteLP.exe'
 
 $testArgs = @('test', $testProject, '-c', $Configuration)
 $publishArgs = @(
@@ -200,12 +203,19 @@ function Publish-GitHubRelease {
         Write-Host "${prefix}Pas de dépôt git : gh créera le tag $tag."
     }
 
+    $legacyDir = Join-Path ([IO.Path]::GetTempPath()) "thor-release-$version"
+    $legacyExe = Join-Path $legacyDir $legacyAsset
     if ($Simulate) {
-        Write-Host "[DryRun] gh release create $tag `"$exe#MremoteLP.exe`" --repo $Repo --title `"MremoteLP $version`" --notes-file `"$notesFile`" --latest"
+        Write-Host "[DryRun] copie $exe -> $legacyExe"
+        Write-Host "[DryRun] gh release create $tag `"$exe`" `"$legacyExe`" --repo $Repo --title `"Thor $version`" --notes-file `"$notesFile`" --latest"
         return
     }
-    & gh release create $tag "$exe#MremoteLP.exe" --repo $Repo --title "MremoteLP $version" --notes-file $notesFile --latest
-    if ($LASTEXITCODE -ne 0) {
+    New-Item -ItemType Directory -Force -Path $legacyDir | Out-Null
+    Copy-Item -LiteralPath $exe -Destination $legacyExe -Force
+    & gh release create $tag $exe $legacyExe --repo $Repo --title "Thor $version" --notes-file $notesFile --latest
+    $releaseExit = $LASTEXITCODE
+    Remove-Item -LiteralPath $legacyDir -Recurse -Force -ErrorAction SilentlyContinue
+    if ($releaseExit -ne 0) {
         Write-Host "gh release create $tag a échoué." -ForegroundColor Red
         exit 7
     }
@@ -238,10 +248,11 @@ if ($LASTEXITCODE -ne 0) {
     exit 3
 }
 
-if (-not (Test-Path -LiteralPath $exe)) {
-    Write-Error "Fichier attendu absent : $exe"
+if (-not (Test-Path -LiteralPath $builtExe)) {
+    Write-Error "Fichier attendu absent : $builtExe"
     exit 4
 }
+Move-Item -LiteralPath $builtExe -Destination $exe -Force
 
 $size = [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)
 Write-Host "OK : $exe ($size Mio) - version $version"

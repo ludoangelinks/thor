@@ -61,6 +61,23 @@ public class GitHubReleaseParserTests
     }
 
     [Fact]
+    public void Thor_asset_is_found()
+    {
+        Assert.Equal("Thor.exe", GitHubReleaseParser.Parse(Json(assetName: "Thor.exe"))!.AssetName);
+    }
+
+    [Fact]
+    public void Thor_asset_wins_over_legacy_name()
+    {
+        const string json = """
+            { "tag_name": "v2.0.0", "assets": [
+              { "name": "MremoteLP.exe", "browser_download_url": "https://dl/legacy", "size": 1 },
+              { "name": "Thor.exe", "browser_download_url": "https://dl/thor", "size": 2 } ] }
+            """;
+        Assert.Equal("https://dl/thor", GitHubReleaseParser.Parse(json)!.AssetUrl);
+    }
+
+    [Fact]
     public void Draft_and_prerelease_give_null()
     {
         Assert.Null(GitHubReleaseParser.Parse(Json(draft: true)));

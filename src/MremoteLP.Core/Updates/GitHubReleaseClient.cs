@@ -5,7 +5,9 @@ namespace MremoteLP.Core.Updates;
 
 public static class GitHubReleaseParser
 {
-    public const string DefaultAssetName = "MremoteLP.exe";
+    public const string DefaultAssetName = "Thor.exe";
+
+    public const string LegacyAssetName = "MremoteLP.exe";
 
     public static ReleaseInfo? Parse(string json, string assetName = DefaultAssetName)
     {
@@ -32,6 +34,10 @@ public static class GitHubReleaseParser
             return null;
         }
 
+        string[] candidates = string.Equals(assetName, DefaultAssetName, StringComparison.OrdinalIgnoreCase)
+            ? [DefaultAssetName, LegacyAssetName]
+            : [assetName];
+        foreach (var candidate in candidates)
         foreach (var asset in assets.EnumerateArray())
         {
             if (asset.ValueKind != JsonValueKind.Object)
@@ -40,7 +46,7 @@ public static class GitHubReleaseParser
             }
 
             var name = Str(asset, "name");
-            if (!string.Equals(name, assetName, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(name, candidate, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

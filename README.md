@@ -13,7 +13,7 @@ Gestionnaire de connexions SSH / RDP / Web / SFTP pour Windows (WPF, .NET 10), d
 SDK .NET 10 requis (trouvé dans `%LOCALAPPDATA%\Microsoft\dotnet` puis dans le PATH).
 
 ```powershell
-.\build.ps1                 # publie dist\MremoteLP.exe (single-file, autonome, win-x64)
+.\build.ps1                 # publie dist\Thor.exe (single-file, autonome, win-x64)
 .\build.ps1 -RunTests       # lance d'abord les tests
 .\build.ps1 -DryRun         # affiche les commandes sans rien exécuter
 ```
