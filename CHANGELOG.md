@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.2.1 — 2026-12-02
+
+- Sessions Web : l'identifiant et le mot de passe de la session sont saisis automatiquement dans le formulaire de
+  connexion du site (y compris les pages qui l'affichent après coup) et utilisés pour l'authentification HTTP
+  (Basic/NTLM). Uniquement sur l'hôte de la session, jamais sur un autre site ; le formulaire n'est pas validé.
+
 ## 1.2.0 — 2026-12-02
 
 - Mise à jour automatique : vérification des releases GitHub au démarrage (désactivable dans Paramètres) et bouton « Rechercher des mises à jour » ; téléchargement vérifié (SHA-256), remplacement de l'exe et redémarrage.
