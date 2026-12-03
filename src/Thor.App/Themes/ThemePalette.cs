@@ -14,6 +14,9 @@ public static class ThemePalette
 {
     public static readonly Color NightBlueAccent = Rgb(0x3B, 0x82, 0xF6);
 
+    /// <summary>Fond peint sous le contenu des fenêtres : marine en bleu nuit (Mica resterait gris), transparent sinon.</summary>
+    public const string WindowBackgroundKey = "ThorWindowBackgroundBrush";
+
     private static readonly Dictionary<string, Color> Dark = new()
     {
         ["ApplicationBackgroundColor"] = Rgb(0x26, 0x2A, 0x31),
@@ -112,6 +115,9 @@ public static class ThemePalette
 
         AddColor("ApplicationBackgroundColorDark", (IsNightBlue ? NightBlue : Dark)["ApplicationBackgroundColor"]);
         AddColor("ApplicationBackgroundColorLight", Light["ApplicationBackgroundColor"]);
+        Overrides[WindowBackgroundKey] = theme == ApplicationTheme.Dark && IsNightBlue
+            ? Freeze(new SolidColorBrush(NightBlue["ApplicationBackgroundColor"]))
+            : Brushes.Transparent;
         if (theme == ApplicationTheme.Light)
         {
             Overrides["NodeIconBrush"] = LightIconBrush();
