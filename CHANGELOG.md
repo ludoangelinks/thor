@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.8 — 2026-12-03
+
+- Arbre : une session ouverte dans un onglet a son nom en gras et une pastille d'état sur son icône (vert
+  connecté, orange en cours, rouge en échec, gris déconnecté) ; un dossier affiche un badge vert avec le nombre de
+  sessions ouvertes qu'il contient. Visible aussi dans les résultats de recherche.
+
 ## 1.5.7 — 2026-12-02
 
 - Arbre : la barre de défilement ne saute plus en bas après la création, la modification ou le déplacement d'un

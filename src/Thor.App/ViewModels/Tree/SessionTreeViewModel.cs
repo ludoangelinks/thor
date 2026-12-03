@@ -22,6 +22,8 @@ public sealed partial class SessionTreeViewModel : ObservableObject
     [ObservableProperty]
     private TreeNodeViewModel? _selected;
 
+    private readonly OpenSessionTracker _openSessions;
+
     public SessionTreeViewModel(AppHost host)
     {
         _host = host;
@@ -39,6 +41,7 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         };
         _store.DocumentReplaced += (_, _) => Application.Current.Dispatcher.InvokeAsync(Rebuild);
         Rebuild();
+        _openSessions = new OpenSessionTracker(host.Get<ITabService>(), this);
     }
 
     public TreeSearchViewModel Search { get; }

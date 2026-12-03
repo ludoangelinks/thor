@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Thor.App.Icons;
 using Thor.Core.Model;
+using Thor.Protocols;
 
 namespace Thor.App.ViewModels.Tree;
 
@@ -13,6 +14,22 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isMultiSelected;
+
+    /// <summary>Session : état de son onglet ouvert (null = aucun onglet).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOpen))]
+    private ConnectionState? _tabState;
+
+    /// <summary>Dossier : nombre de sessions ouvertes dans ses descendants.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOpenSessions), nameof(OpenSessionsText))]
+    private int _openCount;
+
+    public bool IsOpen => TabState is not null;
+
+    public bool HasOpenSessions => OpenCount > 0;
+
+    public string OpenSessionsText => OpenCount == 1 ? "1 session ouverte" : $"{OpenCount} sessions ouvertes";
 
     public TreeNodeViewModel(TreeNode node, TreeNodeViewModel? parent)
     {

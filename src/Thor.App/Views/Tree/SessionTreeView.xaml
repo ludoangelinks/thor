@@ -9,6 +9,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
         <conv:ColorStringToBrushConverter x:Key="ColorBrush" />
+        <conv:StateToBrushConverter x:Key="StateBrush" />
         <conv:NullOrEmptyToCollapsedConverter x:Key="NullOrEmptyToCollapsed" />
 
         <DataTemplate x:Key="NodeRow">
@@ -29,11 +30,30 @@
                 </Border>
                 <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,5,0" VerticalAlignment="Center">
                     <ContentPresenter Content="{Binding Icon}" ContentTemplate="{StaticResource NodeIconGlyph}" />
+                    <Ellipse Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-2"
+                             Fill="{Binding TabState, Converter={StaticResource StateBrush}}"
+                             Stroke="{DynamicResource ApplicationBackgroundBrush}" StrokeThickness="1.5"
+                             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
                 </Grid>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           ToolTip="{Binding Name}" />
+                           ToolTip="{Binding Name}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Star24" Filled="True" FontSize="11" Margin="4,0,0,0" Foreground="Goldenrod" VerticalAlignment="Center"
                                Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVis}}" />
+                <Border DockPanel.Dock="Left" Margin="6,0,0,0" Padding="5,0" CornerRadius="7" Height="14" VerticalAlignment="Center"
+                        Background="#2EA043" ToolTip="{Binding OpenSessionsText}"
+                        Visibility="{Binding HasOpenSessions, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding OpenCount}" FontSize="10" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                </Border>
                 <TextBlock Text="{Binding Subtitle}" Margin="6,0,0,0" Opacity="0.55" FontSize="11" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
