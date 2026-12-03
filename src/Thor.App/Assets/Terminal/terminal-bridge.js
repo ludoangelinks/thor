@@ -12,6 +12,10 @@
     black: '#1e1e1e', red: '#c62828', green: '#2e7d32', yellow: '#a66f00', blue: '#1565c0', magenta: '#8e24aa', cyan: '#00838f', white: '#6b6b6b',
     brightBlack: '#757575', brightRed: '#d32f2f', brightGreen: '#2e7d32', brightYellow: '#b26a00', brightBlue: '#0d47a1', brightMagenta: '#7b1fa2', brightCyan: '#006064', brightWhite: '#1e1e1e'
   };
+  // bleu nuit : mêmes couleurs ANSI que le sombre, fond marine
+  var NIGHT = Object.assign({}, DARK, {
+    background: '#0f1a2b', foreground: '#dbe4f0', cursor: '#7cb8ff', selectionBackground: '#1f3f6b', black: '#1a2a44', brightBlack: '#6b7d99'
+  });
   var HOTKEYS = {
     'Ctrl+Tab': true, 'Ctrl+Shift+Tab': true, 'Ctrl+Shift+T': true,
     'Ctrl+Shift+W': true, 'Ctrl+Shift+K': true, 'Ctrl+Shift+F': true, 'Ctrl+Shift+E': true
@@ -38,7 +42,7 @@
   var resizeTimer = null;
 
   function applyTheme(name) {
-    var theme = name === 'light' ? LIGHT : DARK;
+    var theme = name === 'light' ? LIGHT : name === 'night' ? NIGHT : DARK;
     document.body.style.background = theme.background;
     if (term) { term.options.theme = theme; }
   }

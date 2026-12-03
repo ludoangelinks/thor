@@ -48,7 +48,7 @@ public sealed class TerminalBridge : IDisposable
         _tab.OutputReceived += OnOutput;
         _tab.PropertyChanged += OnTabPropertyChanged;
         _settings.Changed += OnSettingsChanged;
-        ApplicationThemeManager.Changed += OnThemeChanged;
+        Themes.ThemePalette.Applied += OnThemeChanged;
         _web.Navigate(TerminalAssetServer.PageUrl);
     }
 
@@ -79,8 +79,8 @@ public sealed class TerminalBridge : IDisposable
     private void SendConfig(bool init)
     {
         var s = _settings.Current;
-        var dark = ApplicationThemeManager.GetAppTheme() != ApplicationTheme.Light;
-        Post(TerminalMessages.Config(s.TerminalFontFamily, s.TerminalFontSize, s.TerminalScrollback, dark, s.TerminalCopyOnSelect, s.TerminalRightClickPaste, s.TerminalHighlighting, init));
+
+        Post(TerminalMessages.Config(s.TerminalFontFamily, s.TerminalFontSize, s.TerminalScrollback, Themes.ThemePalette.Current, s.TerminalCopyOnSelect, s.TerminalRightClickPaste, s.TerminalHighlighting, init));
     }
 
     private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
@@ -97,7 +97,7 @@ public sealed class TerminalBridge : IDisposable
 
     private void OnSettingsChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(() => SendConfig(init: false));
 
-    private void OnThemeChanged(ApplicationTheme theme, System.Windows.Media.Color accent) => _dispatcher.BeginInvoke(() => SendConfig(init: false));
+    private void OnThemeChanged() => _dispatcher.BeginInvoke(() => SendConfig(init: false));
 
     private void OnTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -281,7 +281,7 @@ public sealed class TerminalBridge : IDisposable
         _tab.OutputReceived -= OnOutput;
         _tab.PropertyChanged -= OnTabPropertyChanged;
         _settings.Changed -= OnSettingsChanged;
-        ApplicationThemeManager.Changed -= OnThemeChanged;
+        Themes.ThemePalette.Applied -= OnThemeChanged;
         try
         {
             _web.WebMessageReceived -= OnWebMessage;

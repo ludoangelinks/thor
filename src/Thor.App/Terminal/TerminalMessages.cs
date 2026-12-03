@@ -38,14 +38,14 @@ public static class TerminalMessages
         }
     }
 
-    public static string Config(string fontFamily, double fontSize, int scrollback, bool dark, bool copyOnSelect, bool rightClickPaste, bool highlight, bool init) =>
+    public static string Config(string fontFamily, double fontSize, int scrollback, string theme, bool copyOnSelect, bool rightClickPaste, bool highlight, bool init) =>
         Serialize(new Dictionary<string, object?>
         {
             ["type"] = init ? "init" : "config",
             ["fontFamily"] = fontFamily,
             ["fontSize"] = fontSize,
             ["scrollback"] = scrollback,
-            ["theme"] = dark ? "dark" : "light",
+            ["theme"] = theme,
             ["copyOnSelect"] = copyOnSelect,
             ["rightClickPaste"] = rightClickPaste,
             ["highlight"] = highlight,

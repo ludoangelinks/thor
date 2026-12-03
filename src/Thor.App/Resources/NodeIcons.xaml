@@ -53,14 +53,14 @@
     <Geometry x:Key="NodeIconSolid.building" po:Freeze="True">M9.4,7.4h1.1v1.1h-1.1zM9.4,9.5h1.1v1.1h-1.1zM9.4,11.6h1.1v1.1h-1.1zM9.4,13.7h1.1v1.1h-1.1zM9.4,15.8h1.1v1.1h-1.1zM12.4,7.4h1.1v1.1h-1.1zM12.4,9.5h1.1v1.1h-1.1zM12.4,11.6h1.1v1.1h-1.1zM12.4,13.7h1.1v1.1h-1.1zM12.4,15.8h1.1v1.1h-1.1zM4.8,12.8h1v1h-1zM4.8,15.2h1v1h-1zM4.8,17.6h1v1h-1zM6.4,12.8h1v1h-1zM6.4,15.2h1v1h-1zM6.4,17.6h1v1h-1zM16.6,13.6h1v1h-1zM16.6,16h1v1h-1zM16.6,18.4h1v1h-1zM18.6,13.6h1v1h-1zM18.6,16h1v1h-1zM18.6,18.4h1v1h-1z</Geometry>
     <Geometry x:Key="NodeIcon.mobile" po:Freeze="True">M9.5,8V4.5A1.5,1.5 0 0 1 11,3H20.5A1.5,1.5 0 0 1 22,4.5V19.5A1.5,1.5 0 0 1 20.5,21H10.5M3.5,8H8A1.5,1.5 0 0 1 9.5,9.5V20A1.5,1.5 0 0 1 8,21.5H3.5A1.5,1.5 0 0 1 2,20V9.5A1.5,1.5 0 0 1 3.5,8ZM5,9.8L6.5,9.8M5,19.6L6.5,19.6M15.2,19.2L16.8,19.2</Geometry>
 
+    <!-- Halo néon des thèmes sombres ; le thème clair le remplace par un effet vide (ThemePalette). -->
+    <DropShadowEffect x:Key="NodeIconEffect" ShadowDepth="0" BlurRadius="5" Opacity="0.5" Color="#38BDF8" po:Freeze="True" />
+
     <DataTemplate x:Key="NodeIconGlyph" DataType="{x:Type icons:NodeIconInfo}">
-        <Viewbox Stretch="Uniform">
-            <Viewbox.Effect>
-                <DropShadowEffect ShadowDepth="0" BlurRadius="5" Opacity="0.5" Color="#38BDF8" />
-            </Viewbox.Effect>
+        <Viewbox Stretch="Uniform" Effect="{DynamicResource NodeIconEffect}">
             <Canvas Width="24" Height="24">
-                <Path Data="{Binding Solid}" Fill="{Binding Brush}" />
-                <Path Data="{Binding Outline}" Stroke="{Binding Brush}" StrokeThickness="1.5"
+                <Path Data="{Binding Solid}" Fill="{DynamicResource NodeIconBrush}" />
+                <Path Data="{Binding Outline}" Stroke="{DynamicResource NodeIconBrush}" StrokeThickness="1.5"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
             </Canvas>
         </Viewbox>

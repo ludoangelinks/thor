@@ -6,6 +6,22 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.0 — 2026-12-03
+
+- Nouveau thème « Bleu nuit » (Paramètres > Thème) : fonds marine, lignes bleu ardoise, accent bleu vif, terminal
+  assorti ; mêmes icônes néon que le thème sombre.
+- Thème clair : icônes au trait bleu marine → sarcelle → or, sans halo, bien lisibles sur fond clair. Le thème
+  sombre ne change pas.
+- Favoris : un dossier peut être mis en favori (menu ou éditeur). Le filtre étoile liste les dossiers favoris puis
+  les sessions favorites ; un double-clic (ou Entrée) sur un dossier l'ouvre dans l'arbre. Une recherche avec le
+  filtre étoile inclut les sessions rangées dans un dossier favori. Le menu indique « Ajouter aux » / « Retirer
+  des favoris » et agit sur toute la sélection multiple.
+- Menu de l'arbre : « Tout déplier » et « Tout replier » ; « Nouveau dossier à la racine » retiré du menu des
+  éléments (il reste dans le menu du clic droit dans le vide) ; « Connecter » et « Dupliquer » masqués sur un dossier.
+- Supprimer (menu ou Suppr) agit sur toute la sélection multiple, avec une seule confirmation.
+- Raccourcis : Ctrl+Maj+W (fermer l'onglet) et Ctrl+Maj+K (palette) fonctionnent partout, y compris dans le
+  terminal où Ctrl+W et Ctrl+K restent au shell ; le menu de l'onglet affiche Ctrl+Maj+W.
+
 ## 1.5.12 — 2026-12-03
 
 - Connexion rapide animée : le champ glisse en s'élargissant avec un fondu et un léger rebond, les icônes voisines

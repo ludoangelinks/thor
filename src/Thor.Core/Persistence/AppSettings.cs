@@ -1,6 +1,6 @@
 namespace Thor.Core.Persistence;
 
-public enum AppTheme { Dark, Light, System }
+public enum AppTheme { Dark, Light, System, NightBlue }
 
 public record WindowPlacementSettings(double Left, double Top, double Width, double Height, bool IsMaximized);
 

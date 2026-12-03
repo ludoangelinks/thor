@@ -11,7 +11,7 @@ namespace Thor.App.ViewModels.Settings;
 /// <summary>Réglages Général et Terminal, enregistrés ensemble par « Enregistrer ».</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
-    private static readonly AppTheme[] Themes = [AppTheme.Dark, AppTheme.Light, AppTheme.System];
+    private static readonly AppTheme[] Themes = [AppTheme.Dark, AppTheme.NightBlue, AppTheme.Light, AppTheme.System];
 
     private readonly IAppSettingsStore _settings;
     private readonly IThemeService _theme;

@@ -1,3 +1,4 @@
+using Thor.App.Themes;
 using Thor.Core.Persistence;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
@@ -13,6 +14,7 @@ public sealed class ThemeService : IThemeService
     public void Apply(AppTheme theme)
     {
         Current = theme;
+        ThemePalette.IsNightBlue = theme == AppTheme.NightBlue;
         switch (theme)
         {
             case AppTheme.Light:
@@ -26,6 +28,14 @@ public sealed class ThemeService : IThemeService
                 break;
         }
 
+        // bleu nuit : accent bleu vif ; les autres thèmes gardent l'accent de Windows (appliqué par WPF-UI)
+        if (theme == AppTheme.NightBlue)
+        {
+            ApplicationAccentColorManager.Apply(ThemePalette.NightBlueAccent, ApplicationTheme.Dark);
+        }
+
+        // passer de sombre à bleu nuit ne change pas le thème WPF-UI : la palette est réappliquée explicitement
+        ThemePalette.Refresh();
         RefreshOpenWindows();
         ThemeChanged?.Invoke(this, EventArgs.Empty);
     }

@@ -1,12 +1,19 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using Wpf.Ui.Appearance;
 
 namespace Thor.App.Themes;
 
-/// <summary>Adoucit les fonds WPF-UI : sombre moins noir, clair moins blanc. Réappliqué à chaque changement de thème.</summary>
+/// <summary>
+/// Couleurs propres à Thor par-dessus WPF-UI : sombre gris anthracite, clair blanc cassé, bleu nuit (variante du
+/// sombre) ; icônes de nœuds néon (dégradé + halo) en sombre et bleu nuit, sans halo et plus soutenues en clair.
+/// Réappliqué à chaque changement de thème.
+/// </summary>
 public static class ThemePalette
 {
+    public static readonly Color NightBlueAccent = Rgb(0x3B, 0x82, 0xF6);
+
     private static readonly Dictionary<string, Color> Dark = new()
     {
         ["ApplicationBackgroundColor"] = Rgb(0x26, 0x2A, 0x31),
@@ -17,6 +24,27 @@ public static class ThemePalette
         ["SolidBackgroundFillColorQuarternary"] = Rgb(0x31, 0x36, 0x3E),
         ["ControlSolidFillColorDefault"] = Rgb(0x3A, 0x3F, 0x48),
         ["SystemFillColorSolidNeutralBackground"] = Rgb(0x2E, 0x33, 0x3B),
+    };
+
+    // bleu nuit : fonds marine, lignes bleu ardoise, textes blanc bleuté
+    private static readonly Dictionary<string, Color> NightBlue = new()
+    {
+        ["ApplicationBackgroundColor"] = Rgb(0x0F, 0x1A, 0x2B),
+        ["SolidBackgroundFillColorBase"] = Rgb(0x0F, 0x1A, 0x2B),
+        ["SolidBackgroundFillColorBaseAlt"] = Rgb(0x0A, 0x13, 0x21),
+        ["SolidBackgroundFillColorSecondary"] = Rgb(0x0D, 0x17, 0x26),
+        ["SolidBackgroundFillColorTertiary"] = Rgb(0x15, 0x23, 0x3A),
+        ["SolidBackgroundFillColorQuarternary"] = Rgb(0x1A, 0x2A, 0x44),
+        ["ControlSolidFillColorDefault"] = Rgb(0x1C, 0x2C, 0x46),
+        ["SystemFillColorSolidNeutralBackground"] = Rgb(0x13, 0x21, 0x3A),
+        ["ControlStrokeColorDefault"] = Rgb(0x22, 0x34, 0x4F),
+        ["ControlStrokeColorSecondary"] = Rgb(0x2A, 0x3E, 0x5C),
+        ["ControlStrongStrokeColorDefault"] = Rgb(0x3A, 0x52, 0x74),
+        ["CardStrokeColorDefault"] = Rgb(0x1E, 0x2E, 0x48),
+        ["DividerStrokeColorDefault"] = Rgb(0x1E, 0x2E, 0x48),
+        ["TextFillColorPrimary"] = Rgb(0xE8, 0xEE, 0xF7),
+        ["TextFillColorSecondary"] = Rgb(0xB4, 0xC2, 0xD6),
+        ["TextFillColorTertiary"] = Rgb(0x83, 0x94, 0xAD),
     };
 
     private static readonly Dictionary<string, Color> Light = new()
@@ -34,19 +62,27 @@ public static class ThemePalette
         ["TextFillColorTertiary"] = Rgb(0x45, 0x4B, 0x55),
     };
 
-    private static readonly Dictionary<string, Color> Shared = new()
-    {
-        ["ApplicationBackgroundColorDark"] = Dark["ApplicationBackgroundColor"],
-        ["ApplicationBackgroundColorLight"] = Light["ApplicationBackgroundColor"],
-    };
-
     private static readonly ResourceDictionary Overrides = [];
+
+    /// <summary>Variante bleu nuit du thème sombre (WPF-UI ne connaît que clair et sombre).</summary>
+    public static bool IsNightBlue { get; set; }
+
+    /// <summary>Thème Thor effectivement affiché : « dark », « night » ou « light » (terminal compris).</summary>
+    public static string Current => ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light
+        ? "light"
+        : IsNightBlue ? "night" : "dark";
+
+    /// <summary>Levé après chaque application de la palette (changement de thème ou de variante).</summary>
+    public static event Action? Applied;
 
     public static void Attach()
     {
         ApplicationThemeManager.Changed += (theme, _) => Apply(theme);
         Apply(ApplicationThemeManager.GetAppTheme());
     }
+
+    /// <summary>Réapplique la palette, après un changement de variante sans changement de thème WPF-UI.</summary>
+    public static void Refresh() => Apply(ApplicationThemeManager.GetAppTheme());
 
     private static void Apply(ApplicationTheme theme)
     {
@@ -61,7 +97,7 @@ public static class ThemePalette
         var palette = theme switch
         {
             ApplicationTheme.Light => Light,
-            ApplicationTheme.Dark => Dark,
+            ApplicationTheme.Dark => IsNightBlue ? NightBlue : Dark,
             _ => null,
         };
         if (palette is null)
@@ -69,15 +105,53 @@ public static class ThemePalette
             return;
         }
 
-        foreach (var (key, color) in palette.Concat(Shared))
+        foreach (var (key, color) in palette)
         {
-            Overrides[key] = color;
-            var brush = new SolidColorBrush(color);
-            brush.Freeze();
-            Overrides[key + "Brush"] = brush;
+            AddColor(key, color);
+        }
+
+        AddColor("ApplicationBackgroundColorDark", (IsNightBlue ? NightBlue : Dark)["ApplicationBackgroundColor"]);
+        AddColor("ApplicationBackgroundColorLight", Light["ApplicationBackgroundColor"]);
+        if (theme == ApplicationTheme.Light)
+        {
+            Overrides["NodeIconBrush"] = LightIconBrush();
+            Overrides["NodeIconEffect"] = Freeze(new DropShadowEffect { ShadowDepth = 0, BlurRadius = 0, Opacity = 0 });
         }
 
         resources.MergedDictionaries.Add(Overrides);
+        Applied?.Invoke();
+    }
+
+    // icônes du thème clair : trait plein bleu marine -> sarcelle -> olive -> or, sans halo (lisible sur fond clair)
+    private static Brush LightIconBrush()
+    {
+        var brush = new LinearGradientBrush
+        {
+            MappingMode = BrushMappingMode.Absolute,
+            StartPoint = new Point(2, 22),
+            EndPoint = new Point(22, 2),
+            GradientStops =
+            [
+                new GradientStop(Rgb(0x1D, 0x4E, 0x89), 0),
+                new GradientStop(Rgb(0x27, 0x6F, 0x8F), 0.35),
+                new GradientStop(Rgb(0x5E, 0x92, 0x6A), 0.62),
+                new GradientStop(Rgb(0xC2, 0xAE, 0x1F), 1),
+            ],
+        };
+        return Freeze(brush);
+    }
+
+    private static void AddColor(string key, Color color)
+    {
+        Overrides[key] = color;
+        Overrides[key + "Brush"] = Freeze(new SolidColorBrush(color));
+    }
+
+    private static T Freeze<T>(T freezable)
+        where T : Freezable
+    {
+        freezable.Freeze();
+        return freezable;
     }
 
     private static Color Rgb(byte r, byte g, byte b) => Color.FromRgb(r, g, b);
