@@ -143,6 +143,13 @@ public partial class SessionTreeView : UserControl
 
     private void OnDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (sender == FlatList && e.OriginalSource is DependencyObject flatSource && TreeDragDropHandler.NodeAt(flatSource) is { IsFolder: true } folder)
+        {
+            Vm.OpenFolder(folder);
+            e.Handled = true;
+            return;
+        }
+
         if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is { IsFolder: false } node)
         {
             _ = Vm.ConnectAsync(node);
@@ -191,6 +198,9 @@ public partial class SessionTreeView : UserControl
             case Key.Escape when Vm.MultiSelection.Count > 0:
                 Vm.ClearMultiSelection();
                 break;
+            case Key.Enter when node is { IsFolder: true } && Vm.Search.IsActive:
+                Vm.OpenFolder(node);
+                break;
             case Key.Enter when node is { IsFolder: false }:
                 _ = Vm.ConnectAsync(node);
                 break;
@@ -238,4 +248,8 @@ public partial class SessionTreeView : UserControl
     private void OnMenuNewFolderAtRoot(object sender, RoutedEventArgs e) => _ = Vm.NewFolderAtRootAsync();
 
     private void OnMenuDelete(object sender, RoutedEventArgs e) => _ = Vm.DeleteAsync(Vm.Selected);
+
+    private void OnMenuExpandAll(object sender, RoutedEventArgs e) => Vm.SetAllExpanded(true);
+
+    private void OnMenuCollapseAll(object sender, RoutedEventArgs e) => Vm.SetAllExpanded(false);
 }

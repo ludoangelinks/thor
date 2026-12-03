@@ -64,7 +64,7 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         _protocol = session?.Protocol ?? ProtocolKind.Ssh;
         _host = session?.Host ?? "";
         _notes = session?.Notes;
-        _isFavorite = session?.IsFavorite ?? false;
+        _isFavorite = node.IsFavorite;
         _initialIcon = node.Icon;
         _selectedIcon = _initialSelectedIcon = NodeIconCatalog.Find(node.Icon) ?? NodeIconCatalog.Default;
 
@@ -310,6 +310,7 @@ public sealed partial class SessionEditorViewModel : ObservableObject
             ? _initialIcon
             : (string.IsNullOrEmpty(SelectedIcon.Id) ? null : SelectedIcon.Id);
         _node.Name = string.IsNullOrWhiteSpace(Name) ? Host.Trim() : Name.Trim();
+        _node.IsFavorite = IsFavorite;
         if (_node is SessionNode session)
         {
             session.Protocol = Protocol;
@@ -319,7 +320,6 @@ public sealed partial class SessionEditorViewModel : ObservableObject
                 url.ApplyTo(session);
             }
             session.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes;
-            session.IsFavorite = IsFavorite;
             session.Tunnels = Tunnels.Select(t => t.ToModel()).ToList();
         }
 

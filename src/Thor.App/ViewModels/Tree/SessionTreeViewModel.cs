@@ -168,18 +168,28 @@ public sealed partial class SessionTreeViewModel : ObservableObject
 
     public Task DeleteAsync(TreeNodeViewModel? node) => Guard(async () =>
     {
-        if (node is null)
+        var targets = Targets(node);
+        if (targets.Count == 0)
         {
             return;
         }
 
-        var detail = node.Node is FolderNode f ? $" Le dossier et ses {CountDescendants(f)} élément(s) seront supprimés." : "";
-        if (!await Dialogs.ConfirmAsync("Supprimer", $"Supprimer « {node.Name} » ?{detail}", "Supprimer", "Annuler", true))
+        // un élément dont un dossier parent est aussi sélectionné part avec lui
+        var roots = targets.Where(t => !targets.Any(o => o != t && IsAncestor(o.Node, t.Node))).ToList();
+        var folders = roots.Select(r => r.Node).OfType<FolderNode>().ToList();
+        var detail = folders.Count > 0
+            ? $" Les dossiers et leurs {folders.Sum(CountDescendants)} élément(s) seront supprimés."
+            : "";
+        var subject = roots.Count == 1 ? $"« {roots[0].Name} »" : $"ces {roots.Count} éléments";
+        if (!await Dialogs.ConfirmAsync("Supprimer", $"Supprimer {subject} ?{detail}", "Supprimer", "Annuler", true))
         {
             return;
         }
 
-        SessionTreeOperations.Remove(node.Node);
+        foreach (var root in roots)
+        {
+            SessionTreeOperations.Remove(root.Node);
+        }
         await Saver.SaveAsync();
         Selected = null;
         Rebuild();
@@ -201,16 +211,63 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         }
     });
 
+    /// <summary>Sessions et dossiers, sélection multiple comprise : tout devient favori, sauf si tout l'était déjà.</summary>
     public Task ToggleFavoriteAsync(TreeNodeViewModel? node) => Guard(async () =>
     {
-        if (node?.Node is SessionNode session)
+        var targets = Targets(node);
+        if (targets.Count == 0)
         {
-            session.IsFavorite = !session.IsFavorite;
-            node.Refresh();
-            Search.Update();
-            await Saver.SaveAsync();
+            return;
         }
+
+        var favorite = !targets.All(t => t.Node.IsFavorite);
+        foreach (var target in targets)
+        {
+            target.Node.IsFavorite = favorite;
+            target.Refresh();
+        }
+
+        Search.Update();
+        if (Selected is { } selected && Search.IsActive && !Search.Results.Contains(selected))
+        {
+            Selected = null;
+        }
+
+        await Saver.SaveAsync();
     });
+
+    /// <summary>« Tout déplier » / « Tout replier » de l'arbre entier.</summary>
+    public void SetAllExpanded(bool expanded)
+    {
+        Rebuilding?.Invoke();
+        foreach (var root in Roots)
+        {
+            SetExpanded(root, expanded);
+        }
+
+        Rebuilt?.Invoke();
+    }
+
+    private static void SetExpanded(TreeNodeViewModel node, bool expanded)
+    {
+        if (!node.IsFolder)
+        {
+            return;
+        }
+
+        node.IsExpanded = expanded;
+        foreach (var child in node.Children)
+        {
+            SetExpanded(child, expanded);
+        }
+    }
+
+    /// <summary>Dossier choisi dans la liste des favoris ou de recherche : l'arbre s'affiche, déplié sur lui.</summary>
+    public void OpenFolder(TreeNodeViewModel folder)
+    {
+        Reveal(folder.Node.Id);
+        folder.IsExpanded = true;
+    }
 
     public Task SetColorAsync(TreeNodeViewModel? node, string? hex) => Guard(async () =>
     {
@@ -324,6 +381,19 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         }
 
         return node is null ? [] : [node];
+    }
+
+    private static bool IsAncestor(TreeNode candidate, TreeNode node)
+    {
+        for (var parent = node.Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent == candidate)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static int CountDescendants(FolderNode folder) =>

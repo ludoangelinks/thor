@@ -45,7 +45,7 @@
                         <MenuItem Header="Coller le presse-papiers en saisie clavier" Click="OnTypeClipboard"
                                   IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
                         <Separator />
-                        <MenuItem Header="Fermer" Click="OnClose" InputGestureText="Ctrl+W" />
+                        <MenuItem Header="Fermer" Click="OnClose" InputGestureText="Ctrl+Maj+W" />
                     </ContextMenu>
                 </Border.ContextMenu>
                 <StackPanel Orientation="Horizontal">

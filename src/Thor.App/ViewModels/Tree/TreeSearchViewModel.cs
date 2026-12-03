@@ -28,12 +28,20 @@ public sealed partial class TreeSearchViewModel(Func<SessionDocument> document, 
             return;
         }
 
+        // favoris sans requête : dossiers favoris puis sessions favorites ; avec requête, les sessions des dossiers
+        // favoris entrent aussi dans les résultats
         var doc = document();
-        var sessions = Query.Trim().Length > 0
+        var hasQuery = Query.Trim().Length > 0;
+        IEnumerable<TreeNode> nodes = hasQuery
             ? SessionTreeOperations.Search(doc, Query, FavoritesOnly)
-            : doc.EnumerateSessions().Where(s => s.IsFavorite).ToList();
+            : doc.EnumerateSessions().Where(s => s.IsFavorite);
+        if (FavoritesOnly)
+        {
+            nodes = SessionTreeOperations.FavoriteFolders(doc, Query).Concat(nodes);
+        }
+
         Results = new ObservableCollection<TreeNodeViewModel>(
-            sessions.Select(s => lookup(s.Id)).Where(vm => vm is not null).Select(vm => vm!));
+            nodes.Select(n => lookup(n.Id)).Where(vm => vm is not null).Select(vm => vm!));
     }
 
     partial void OnQueryChanged(string value) => Update();

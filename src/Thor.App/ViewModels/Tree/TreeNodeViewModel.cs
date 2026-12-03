@@ -66,7 +66,7 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public string? ColorHex => Node.Settings.Color;
 
-    public bool IsFavorite => Node is SessionNode { IsFavorite: true };
+    public bool IsFavorite => Node.IsFavorite;
 
     public bool IsExpanded
     {

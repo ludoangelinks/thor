@@ -218,8 +218,8 @@
                             <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ColorOptions}" DisplayMemberPath="Label"
                                       SelectedValuePath="Value" SelectedValue="{Binding Color.Value}" />
                         </local:InheritableFieldPresenter>
+                        <CheckBox Content="Favori" IsChecked="{Binding IsFavorite}" Margin="0,0,0,8" />
                         <StackPanel Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
-                            <CheckBox Content="Favori" IsChecked="{Binding IsFavorite}" Margin="0,0,0,8" />
                             <TextBlock Text="Notes" Margin="0,0,0,4" />
                             <ui:TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap" />
                         </StackPanel>

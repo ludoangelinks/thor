@@ -82,11 +82,25 @@
         </Style>
 
         <ContextMenu x:Key="NodeMenu" x:Shared="False">
-            <MenuItem Header="Connecter" Click="OnMenuConnect" />
+            <MenuItem Header="Connecter" Click="OnMenuConnect"
+                      Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
             <MenuItem Header="Modifier…" Click="OnMenuEdit" />
             <MenuItem Header="Renommer (F2)" Click="OnMenuRename" />
-            <MenuItem Header="Dupliquer (Ctrl+D)" Click="OnMenuDuplicate" />
-            <MenuItem Header="Favori" Click="OnMenuFavorite" />
+            <MenuItem Header="Dupliquer (Ctrl+D)" Click="OnMenuDuplicate"
+                      Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
+            <MenuItem Click="OnMenuFavorite">
+                <MenuItem.Style>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="Ajouter aux favoris" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                <Setter Property="Header" Value="Retirer des favoris" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+                <MenuItem.Icon><ui:SymbolIcon Symbol="Star24" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="Couleur">
                 <MenuItem Header="Aucune" Tag="" Click="OnMenuColor" />
                 <MenuItem Header="Rouge" Tag="#C62828" Click="OnMenuColor" />
@@ -101,7 +115,9 @@
             <Separator />
             <MenuItem Header="Nouvelle session" Click="OnMenuNewSession" />
             <MenuItem Header="Nouveau dossier" Click="OnMenuNewFolder" />
-            <MenuItem Header="Nouveau dossier à la racine" Click="OnMenuNewFolderAtRoot" />
+            <Separator />
+            <MenuItem Header="Tout déplier" Click="OnMenuExpandAll" />
+            <MenuItem Header="Tout replier" Click="OnMenuCollapseAll" />
             <Separator />
             <MenuItem Header="Supprimer (Suppr)" Click="OnMenuDelete" />
         </ContextMenu>
@@ -109,6 +125,9 @@
         <ContextMenu x:Key="RootMenu" x:Shared="False">
             <MenuItem Header="Nouvelle session à la racine" Click="OnMenuNewSessionAtRoot" />
             <MenuItem Header="Nouveau dossier à la racine" Click="OnMenuNewFolderAtRoot" />
+            <Separator />
+            <MenuItem Header="Tout déplier" Click="OnMenuExpandAll" />
+            <MenuItem Header="Tout replier" Click="OnMenuCollapseAll" />
         </ContextMenu>
 
         <Style x:Key="ChevronToggle" TargetType="ToggleButton">

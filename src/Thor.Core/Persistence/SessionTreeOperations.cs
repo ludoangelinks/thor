@@ -93,7 +93,7 @@ public static class SessionTreeOperations
         var result = new List<SessionNode>();
         foreach (var session in doc.EnumerateSessions())
         {
-            if (favoritesOnly && !session.IsFavorite)
+            if (favoritesOnly && !IsInFavorites(session))
             {
                 continue;
             }
@@ -106,6 +106,42 @@ public static class SessionTreeOperations
         }
 
         return result;
+    }
+
+    /// <summary>Favori lui-même ou rangé dans un dossier favori.</summary>
+    public static bool IsInFavorites(TreeNode node)
+    {
+        for (TreeNode? current = node; current is not null; current = current.Parent)
+        {
+            if (current.IsFavorite)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Dossiers favoris, dans l'ordre de l'arbre, dont le nom ou le chemin contient tous les mots de la requête.</summary>
+    public static IReadOnlyList<FolderNode> FavoriteFolders(SessionDocument doc, string query)
+    {
+        var terms = Normalize(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var result = new List<FolderNode>();
+        Collect(doc.Root);
+        return result;
+
+        void Collect(FolderNode folder)
+        {
+            foreach (var child in folder.Children.OfType<FolderNode>())
+            {
+                if (child.IsFavorite && terms.All(Normalize($"{child.Name} {FolderPath(child)}").Contains))
+                {
+                    result.Add(child);
+                }
+
+                Collect(child);
+            }
+        }
     }
 
     /// <summary>Noms des dossiers parents (hors racine) : une recherche sur le nom d'un client trouve ses sessions.</summary>

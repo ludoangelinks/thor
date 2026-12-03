@@ -14,6 +14,8 @@
         <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextTabCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousTabCommand}" />
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseTabCommand}" />
+        <KeyBinding Key="W" Modifiers="Ctrl+Shift" Command="{Binding CloseTabCommand}" />
+        <KeyBinding Key="K" Modifiers="Ctrl+Shift" Command="{Binding OpenPaletteCommand}" />
         <KeyBinding Key="T" Modifiers="Ctrl+Shift" Command="{Binding ReopenTabCommand}" />
     </Window.InputBindings>
     <Grid>
@@ -54,7 +56,7 @@
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding TunnelsCommand}" ToolTip="Tunnels actifs" AutomationProperties.Name="Tunnels actifs" Margin="0,0,4,0">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowSwap24" /></ui:Button.Icon>
                 </ui:Button>
-                <ui:Button Style="{StaticResource IconButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Palette de commandes (Ctrl+K)" AutomationProperties.Name="Palette de commandes" AutomationProperties.HelpText="Palette de commandes (Ctrl+K)" Margin="0,0,4,0">
+                <ui:Button Style="{StaticResource IconButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Palette de commandes (Ctrl+K, ou Ctrl+Maj+K dans un terminal)" AutomationProperties.Name="Palette de commandes" AutomationProperties.HelpText="Palette de commandes (Ctrl+K)" Margin="0,0,4,0">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="Search24" /></ui:Button.Icon>
                 </ui:Button>
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding SettingsCommand}" ToolTip="Paramètres" AutomationProperties.Name="Paramètres">
