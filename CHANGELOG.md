@@ -8,6 +8,8 @@ exe, notes de cette section) et les utilisateurs reçoivent la mise à jour auto
 
 ## 1.5.8 — 2026-12-03
 
+- Connexion rapide : un bouton « Connexion rapide » à gauche déroule un champ deux fois plus court ; Entrée ou le
+  bouton connecte, Échap (ou le bouton avec un champ vide) le replie ; Ctrl+L le déroule directement.
 - Arbre : une session ouverte dans un onglet a son nom en gras et une pastille d'état sur son icône (vert
   connecté, orange en cours, rouge en échec, gris déconnecté) ; un dossier affiche un badge vert avec le nombre de
   sessions ouvertes qu'il contient. Visible aussi dans les résultats de recherche.

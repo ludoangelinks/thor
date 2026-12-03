@@ -15,6 +15,10 @@ public sealed partial class QuickConnectViewModel(AppHost host) : ObservableObje
     [ObservableProperty]
     private string? _error;
 
+    /// <summary>Champ de saisie déroulé (replié par défaut, et après une connexion réussie).</summary>
+    [ObservableProperty]
+    private bool _isExpanded;
+
     [RelayCommand]
     private async Task Connect()
     {
@@ -35,6 +39,7 @@ public sealed partial class QuickConnectViewModel(AppHost host) : ObservableObje
             if (await host.Get<Services.ITabService>().OpenAdHocAsync(request) is not null)
             {
                 Text = "";
+                IsExpanded = false;
             }
         }
         catch (Exception ex)

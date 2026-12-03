@@ -5,20 +5,22 @@
              xmlns:conv="clr-namespace:Thor.App.Converters">
     <UserControl.Resources>
         <conv:NullOrEmptyToCollapsedConverter x:Key="NullToCollapsed" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
     </UserControl.Resources>
-    <StackPanel>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <ui:TextBox x:Name="InputBox" PlaceholderText="Connexion rapide : ssh user@hôte:port · rdp hôte · https://hôte"
+    <StackPanel HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal">
+            <ui:Button x:Name="ToggleButton" Content="Connexion rapide" Appearance="Primary" Click="OnToggle"
+                       Height="36" MinHeight="0" VerticalContentAlignment="Center"
+                       ToolTip="Connexion rapide (Ctrl+L) : ssh user@hôte:port · rdp hôte · https://hôte">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="Flash24" /></ui:Button.Icon>
+            </ui:Button>
+            <ui:TextBox x:Name="InputBox" Width="330" Margin="6,0,0,0"
+                        PlaceholderText="ssh user@hôte:port · rdp hôte · https://hôte"
                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False"
-                        Height="36" VerticalContentAlignment="Center" />
-            <ui:Button Grid.Column="1" Margin="6,0,0,0" Content="Connecter" Appearance="Primary" Command="{Binding ConnectCommand}"
-                       Height="36" MinHeight="0" VerticalContentAlignment="Center" />
-        </Grid>
-        <TextBlock Text="{Binding Error}" Foreground="IndianRed" FontSize="11" Margin="2,2,0,0"
+                        Height="36" VerticalContentAlignment="Center"
+                        Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Error}" Foreground="IndianRed" FontSize="11" Margin="2,2,0,0" MaxWidth="480" TextWrapping="Wrap"
                    Visibility="{Binding Error, Converter={StaticResource NullToCollapsed}}" />
     </StackPanel>
 </UserControl>
