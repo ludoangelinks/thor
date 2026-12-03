@@ -33,13 +33,14 @@
         <Grid Grid.Row="1" Margin="8,2,8,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" MaxWidth="720" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <ui:Button Grid.Column="0" Style="{StaticResource IconButton}" Command="{Binding ToggleTreePaneCommand}" ToolTip="Afficher / masquer l'arbre (Ctrl+B)" AutomationProperties.Name="Afficher ou masquer l'arbre" AutomationProperties.HelpText="Afficher / masquer l'arbre (Ctrl+B)" Margin="0,0,8,0" VerticalAlignment="Top">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="Navigation24" /></ui:Button.Icon>
             </ui:Button>
-            <ContentControl x:Name="QuickHost" Grid.Column="1" HorizontalContentAlignment="Stretch" />
+            <ContentControl x:Name="QuickHost" Grid.Column="1" HorizontalContentAlignment="Left" IsTabStop="False" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Top">
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding NewSessionCommand}" ToolTip="Nouvelle session (Ctrl+N)" AutomationProperties.Name="Nouvelle session" AutomationProperties.HelpText="Nouvelle session (Ctrl+N)" Margin="0,0,4,0">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="Add24" /></ui:Button.Icon>
