@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.10 — 2026-12-03
+
+- Séparation entre l'arbre et les onglets : une simple ligne plus contrastée, sans la poignée grise centrale qui
+  ressemblait à une barre de défilement ; elle passe en couleur d'accent au survol et pendant le redimensionnement.
+
 ## 1.5.9 — 2026-12-03
 
 - Connexion rapide : texte d'aide plus clair, avec des exemples au choix (« rdp srv01 », « ssh root@srv01 » ou

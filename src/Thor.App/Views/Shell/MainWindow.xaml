@@ -74,20 +74,16 @@
                 <GridSplitter.Template>
                     <ControlTemplate TargetType="GridSplitter">
                         <Grid Background="Transparent">
-                            <Border x:Name="Line" Width="1" HorizontalAlignment="Center" Background="{DynamicResource ControlStrokeColorDefaultBrush}" />
-                            <Border x:Name="Grip" Width="4" Height="40" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    Background="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                            <Border x:Name="Line" Width="1" HorizontalAlignment="Center" Background="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Line" Property="Width" Value="2" />
                                 <Setter TargetName="Line" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <Setter TargetName="Grip" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                             </Trigger>
                             <Trigger Property="IsDragging" Value="True">
                                 <Setter TargetName="Line" Property="Width" Value="2" />
                                 <Setter TargetName="Line" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <Setter TargetName="Grip" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
