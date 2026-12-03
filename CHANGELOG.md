@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.12 — 2026-12-03
+
+- Connexion rapide animée : le champ glisse en s'élargissant avec un fondu et un léger rebond, les icônes voisines
+  suivent en douceur, et l'éclair du bouton pivote ; la fermeture se replie de la même façon.
+
 ## 1.5.11 — 2026-12-03
 
 - Barre du haut : les icônes (nouvelle session, dossier, import, tunnels, palette, paramètres) suivent directement
