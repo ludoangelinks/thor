@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.5.9 — 2026-12-03
+
+- Connexion rapide : texte d'aide plus clair, avec des exemples au choix (« rdp srv01 », « ssh root@srv01 » ou
+  « https://site ») au lieu d'une liste qui laissait croire qu'il fallait tout taper.
+
 ## 1.5.8 — 2026-12-03
 
 - Connexion rapide : un bouton « Connexion rapide » à gauche déroule un champ deux fois plus court ; Entrée ou le
