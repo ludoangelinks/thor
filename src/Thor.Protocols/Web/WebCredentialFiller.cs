@@ -7,7 +7,8 @@ namespace Thor.Protocols;
 
 /// <summary>
 /// Injecte l'identifiant et le mot de passe de la session dans les pages de l'hôte de la session uniquement :
-/// réponse à l'authentification HTTP (Basic/NTLM) puis remplissage du formulaire de connexion (sans validation).
+/// réponse à l'authentification HTTP (Basic/NTLM) puis remplissage du formulaire de connexion (sans validation),
+/// y compris dans un cadre de la page (iLO charge son formulaire dans une iframe).
 /// </summary>
 internal sealed class WebCredentialFiller
 {
@@ -53,9 +54,12 @@ internal sealed class WebCredentialFiller
             return passDone || (!pass && userDone);
           }
           if (tryFill()) { return; }
-          var obs = new MutationObserver(function () { if (tryFill()) { obs.disconnect(); } });
+          var obs, timer;
+          function stop() { obs.disconnect(); clearInterval(timer); }
+          obs = new MutationObserver(function () { if (tryFill()) { stop(); } });
           obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'type'] });
-          setTimeout(function () { obs.disconnect(); }, 20000);
+          timer = setInterval(function () { if (tryFill()) { stop(); } }, 500);
+          setTimeout(stop, 30000);
         })(__USER__, __PASS__);
         """;
 
@@ -63,6 +67,7 @@ internal sealed class WebCredentialFiller
     private readonly SecretValue? _password;
     private readonly HashSet<string> _hosts;
     private readonly HashSet<string> _basicAuthAttempts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<CoreWebView2Frame, string?> _frames = [];
     private CoreWebView2? _webView;
 
     public WebCredentialFiller(string? username, SecretValue? password, IEnumerable<string> hosts)
@@ -84,6 +89,7 @@ internal sealed class WebCredentialFiller
         _webView = webView;
         webView.BasicAuthenticationRequested += OnBasicAuthenticationRequested;
         webView.NavigationCompleted += OnNavigationCompleted;
+        webView.FrameCreated += OnFrameCreated;
     }
 
     public void Detach()
@@ -92,8 +98,16 @@ internal sealed class WebCredentialFiller
         {
             _webView.BasicAuthenticationRequested -= OnBasicAuthenticationRequested;
             _webView.NavigationCompleted -= OnNavigationCompleted;
+            _webView.FrameCreated -= OnFrameCreated;
             _webView = null;
         }
+
+        foreach (var frame in _frames.Keys)
+        {
+            UnhookFrame(frame);
+        }
+
+        _frames.Clear();
 
         _password?.Dispose();
     }
@@ -120,12 +134,60 @@ internal sealed class WebCredentialFiller
             return;
         }
 
+        await FillAsync(webView.ExecuteScriptAsync);
+    }
+
+    private void OnFrameCreated(object? sender, CoreWebView2FrameCreatedEventArgs e)
+    {
+        var frame = e.Frame;
+        _frames[frame] = null;
+        frame.NavigationStarting += OnFrameNavigationStarting;
+        frame.NavigationCompleted += OnFrameNavigationCompleted;
+        frame.Destroyed += OnFrameDestroyed;
+    }
+
+    private void OnFrameNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
+    {
+        if (sender is CoreWebView2Frame frame && _frames.ContainsKey(frame))
+        {
+            _frames[frame] = e.Uri;
+        }
+    }
+
+    private async void OnFrameNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (_webView is null || !e.IsSuccess || sender is not CoreWebView2Frame frame
+            || !_frames.TryGetValue(frame, out var uri) || !IsSessionHost(uri))
+        {
+            return;
+        }
+
+        await FillAsync(frame.ExecuteScriptAsync);
+    }
+
+    private void OnFrameDestroyed(object? sender, object e)
+    {
+        if (sender is CoreWebView2Frame frame && _frames.Remove(frame))
+        {
+            UnhookFrame(frame);
+        }
+    }
+
+    private void UnhookFrame(CoreWebView2Frame frame)
+    {
+        frame.NavigationStarting -= OnFrameNavigationStarting;
+        frame.NavigationCompleted -= OnFrameNavigationCompleted;
+        frame.Destroyed -= OnFrameDestroyed;
+    }
+
+    private async Task FillAsync(Func<string, Task<string>> execute)
+    {
         try
         {
             var script = FillScriptTemplate
                 .Replace("__USER__", JsonSerializer.Serialize(_username))
                 .Replace("__PASS__", JsonSerializer.Serialize(_password?.Reveal()));
-            await webView.ExecuteScriptAsync(script);
+            await execute(script);
         }
         catch (Exception ex)
         {

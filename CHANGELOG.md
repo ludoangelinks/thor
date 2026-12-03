@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.1 — 2026-12-03
+
+- Sessions Web : l'identifiant et le mot de passe sont aussi saisis quand le formulaire de connexion est dans un
+  cadre de la page (iLO HPE, par exemple), toujours uniquement sur l'hôte de la session.
+
 ## 1.6.0 — 2026-12-03
 
 - Nouveau thème « Bleu nuit » (Paramètres > Thème) : fonds marine, lignes bleu ardoise, accent bleu vif, terminal
