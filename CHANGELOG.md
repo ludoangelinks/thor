@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.7 — 2026-12-04
+
+- Remplissage des identifiants Web plus fiable au premier chargement (vCenter) : si la page vide les champs après le
+  remplissage, Thor les remplit de nouveau pendant 10 s, jusqu'à ce que l'utilisateur tape ou clique lui-même.
+
 ## 1.6.6 — 2026-12-04
 
 - « Coller le presse-papiers en saisie clavier » ne faisait rien dans la console vCenter : elle s'ouvre dans un onglet

@@ -55,21 +55,32 @@ internal sealed class WebCredentialFiller
             var named = document.querySelector('input[name*="user" i], input[id*="user" i], input[name*="login" i], input[id*="login" i], input[name*="mail" i]');
             return visible(named) ? named : null;
           }
-          var userDone = false, passDone = false;
+          // au premier chargement (lent), la page peut vider les champs après le remplissage (vCenter) : on surveille
+          // 10 s et on remplit de nouveau un formulaire vidé, jusqu'à ce que l'utilisateur tape ou clique lui-même
+          var userDone = false, touched = false, pending = false;
+          ['keydown', 'mousedown', 'pointerdown', 'touchstart'].forEach(function (t) {
+            document.addEventListener(t, function (e) { if (e.isTrusted) { touched = true; } }, true);
+          });
           function tryFill() {
+            if (touched) { return true; }
             var pw = Array.prototype.slice.call(document.querySelectorAll('input[type="password"]')).filter(visible)[0];
             var u = pw ? userField(pw) : document.querySelector('input[autocomplete="username"], input[type="email"], input[name*="user" i], input[id*="user" i], input[name*="login" i]');
-            if (user && u && visible(u) && !userDone && !u.value) { setValue(u, user); userDone = true; }
-            if (pass && pw && !passDone && !pw.value) { setValue(pw, pass); passDone = true; }
-            return passDone || (!pass && userDone);
+            // sans champ mot de passe, l'identifiant n'est rempli qu'une fois (champ de recherche d'une page applicative)
+            if (user && u && visible(u) && !u.value && (pw || !userDone)) { setValue(u, user); userDone = true; }
+            if (pass && pw && !pw.value) { setValue(pw, pass); }
+            return false;
           }
-          if (tryFill()) { return; }
+          tryFill();
           var obs, timer;
           function stop() { obs.disconnect(); clearInterval(timer); }
-          obs = new MutationObserver(function () { if (tryFill()) { stop(); } });
+          obs = new MutationObserver(function () {
+            if (pending) { return; }
+            pending = true;
+            setTimeout(function () { pending = false; if (tryFill()) { stop(); } }, 200);
+          });
           obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'type'] });
           timer = setInterval(function () { if (tryFill()) { stop(); } }, 500);
-          setTimeout(stop, 30000);
+          setTimeout(stop, 10000);
         })(__USER__, __PASS__);
         """;
 
