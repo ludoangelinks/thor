@@ -26,8 +26,18 @@ internal sealed class WebCredentialFiller
             var setter = Object.getOwnPropertyDescriptor(proto, 'value') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
             el.focus();
             setter.set.call(el, v);
+            notify(el);
+            // pages qui branchent leurs gestionnaires après le chargement (vCenter réactive « Login » sur keyup/blur)
+            [400, 1200, 3000].forEach(function (ms) { setTimeout(function () { if (el.value === v) { notify(el); } }, ms); });
+          }
+          function notify(el) {
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
+            ['keydown', 'keypress', 'keyup'].forEach(function (t) {
+              el.dispatchEvent(new KeyboardEvent(t, { bubbles: true, key: 'Unidentified' }));
+            });
+            el.dispatchEvent(new FocusEvent('blur'));
+            el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
           }
           function userField(pw) {
             var scope = pw.form || document;

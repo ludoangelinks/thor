@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.3 — 2026-12-04
+
+- Sessions Web : après la saisie automatique des identifiants, la page est prévenue comme pour une frappe au
+  clavier ; le bouton « Login » du vCenter, qui restait grisé, s'active.
+
 ## 1.6.2 — 2026-12-03
 
 - Thème « Bleu nuit » : le fond des fenêtres est bien marine ; il restait gris comme le thème sombre (le fond
