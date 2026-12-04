@@ -106,7 +106,9 @@ public partial class TabHostView : UserControl
     private async Task TypeClipboardAsync(SessionTabViewModel tab)
     {
         var text = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
-        if (text.Length == 0 || tab.State != Thor.Protocols.ConnectionState.Connected)
+        // un popup Web (console vCenter) n'a pas de connexion propre : son état reste « déconnecté »
+        var connected = tab.State == Thor.Protocols.ConnectionState.Connected || tab is WebTabViewModel { IsPopup: true };
+        if (text.Length == 0 || !connected)
         {
             return;
         }
