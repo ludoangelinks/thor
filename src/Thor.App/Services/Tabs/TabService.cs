@@ -49,6 +49,21 @@ public sealed class TabService : ITabService
 
     public async Task<ISessionTab?> OpenAsync(SessionNode session, CancellationToken ct = default)
     {
+        // un double-clic de trop ne rouvre pas la session : une 2e connexion RDP au même serveur expulse la 1re et
+        // peut figer le contrôle RDP ; un onglet encore en connexion est simplement réaffiché
+        var existing = Tabs.OfType<SessionTabViewModel>()
+            .FirstOrDefault(t => t.SessionId == session.Id && (t.Protocol == ProtocolKind.Rdp || t.IsConnecting));
+        if (existing is not null)
+        {
+            Activate(existing);
+            return existing;
+        }
+
+        return await OpenNewAsync(session);
+    }
+
+    private async Task<ISessionTab?> OpenNewAsync(SessionNode session)
+    {
         var resolved = _host.Get<IInheritanceResolver>().Resolve(session);
         var tab = await TryCreateAsync(resolved, session.Id, null);
         if (tab is not null)
@@ -204,7 +219,7 @@ public sealed class TabService : ITabService
     {
         if (sessionId is { } id && _host.Get<ISessionStore>().Document.FindSession(id) is { } node)
         {
-            return await OpenAsync(node);
+            return await OpenNewAsync(node);
         }
 
         return request is null ? null : await OpenAdHocAsync(request);

@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.4 — 2026-12-04
+
+- Ouvrir une session RDP déjà ouverte (double-clic, palette) affiche son onglet au lieu d'en ouvrir un second : une
+  deuxième connexion au même serveur expulsait la première et pouvait figer Thor. Une session encore en cours de
+  connexion est aussi simplement réaffichée. « Dupliquer » ouvre toujours une nouvelle connexion.
+
 ## 1.6.3 — 2026-12-04
 
 - Sessions Web : après la saisie automatique des identifiants, la page est prévenue comme pour une frappe au
