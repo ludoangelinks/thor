@@ -19,8 +19,11 @@ internal sealed class WebCredentialFiller
           function visible(el) {
             if (!el || el.disabled || el.readOnly) { return false; }
             var r = el.getBoundingClientRect(), s = getComputedStyle(el);
-            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+            if (s.visibility === 'hidden' || s.display === 'none') { return false; }
+            // vue pas encore dimensionnée (onglet en cours d'affichage) : tout élément rendu compte
+            return (r.width > 0 && r.height > 0) || (!shown() && el.getClientRects().length > 0);
           }
+          function shown() { return document.visibilityState === 'visible' && window.innerWidth > 0 && window.innerHeight > 0; }
           function setValue(el, v) {
             var proto = Object.getPrototypeOf(el);
             var setter = Object.getOwnPropertyDescriptor(proto, 'value') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -80,7 +83,13 @@ internal sealed class WebCredentialFiller
           });
           obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'type'] });
           timer = setInterval(function () { if (tryFill()) { stop(); } }, 500);
-          setTimeout(stop, 10000);
+          // les 10 s ne courent qu'une fois la page affichée (onglet ouvert en arrière-plan ou vue encore à 0×0)
+          var armed = false;
+          function arm() { if (!armed && shown()) { armed = true; setTimeout(stop, 10000); } }
+          arm();
+          document.addEventListener('visibilitychange', arm);
+          window.addEventListener('resize', arm);
+          setTimeout(stop, 300000);
         })(__USER__, __PASS__);
         """;
 
@@ -155,7 +164,7 @@ internal sealed class WebCredentialFiller
             return;
         }
 
-        await FillAsync(webView.ExecuteScriptAsync);
+        await FillAsync(webView.ExecuteScriptAsync, webView.Source);
     }
 
     private void OnFrameCreated(object? sender, CoreWebView2FrameCreatedEventArgs e)
@@ -183,7 +192,7 @@ internal sealed class WebCredentialFiller
             return;
         }
 
-        await FillAsync(frame.ExecuteScriptAsync);
+        await FillAsync(frame.ExecuteScriptAsync, uri);
     }
 
     private void OnFrameDestroyed(object? sender, object e)
@@ -201,7 +210,8 @@ internal sealed class WebCredentialFiller
         frame.Destroyed -= OnFrameDestroyed;
     }
 
-    private async Task FillAsync(Func<string, Task<string>> execute)
+    // journalise l'hôte et le chemin seulement (jamais la requête, qui peut porter des jetons)
+    private async Task FillAsync(Func<string, Task<string>> execute, string? uri)
     {
         try
         {
@@ -209,6 +219,8 @@ internal sealed class WebCredentialFiller
                 .Replace("__USER__", JsonSerializer.Serialize(_username))
                 .Replace("__PASS__", JsonSerializer.Serialize(_password?.Reveal()));
             await execute(script);
+            var where = Uri.TryCreate(uri, UriKind.Absolute, out var parsed) ? parsed.Host + parsed.AbsolutePath : "?";
+            AppLog.Info($"Identifiants Web : remplissage lancé sur {where} (identifiant {(_username is null ? "absent" : "présent")}, mot de passe {(_password is null ? "absent" : "présent")})");
         }
         catch (Exception ex)
         {

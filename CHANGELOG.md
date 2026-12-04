@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.8 — 2026-12-04
+
+- Remplissage des identifiants Web : les 10 s de surveillance ne commencent qu'une fois la page réellement affichée
+  (onglet ouvert pendant que la vue n'est pas encore dimensionnée), et chaque remplissage lancé est journalisé (hôte,
+  présence de l'identifiant et du mot de passe, jamais leur valeur) pour diagnostiquer un échec.
+
 ## 1.6.7 — 2026-12-04
 
 - Remplissage des identifiants Web plus fiable au premier chargement (vCenter) : si la page vide les champs après le
