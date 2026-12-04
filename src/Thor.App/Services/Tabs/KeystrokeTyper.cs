@@ -12,9 +12,16 @@ internal static class KeystrokeTyper
     private const ushort VkReturn = 0x0D;
     private const ushort VkTab = 0x09;
     private static readonly TimeSpan KeyDelay = TimeSpan.FromMilliseconds(8);
+    private static readonly TimeSpan PhysicalKeyDelay = TimeSpan.FromMilliseconds(25);
+    private const ushort VkShift = 0x10;
+    private const ushort VkControl = 0x11;
+    private const ushort VkMenu = 0x12;
 
-    /// <summary>S'arrête (faux) dès que le premier plan quitte Thor, pour ne jamais taper dans une autre application.</summary>
-    public static async Task<bool> TypeAsync(string text, CancellationToken ct = default)
+    /// <summary>
+    /// S'arrête (faux) dès que le premier plan quitte Thor, pour ne jamais taper dans une autre application.
+    /// <paramref name="physicalKeys"/> : vraies touches de la disposition (consoles Web type VMware qui ignorent l'Unicode).
+    /// </summary>
+    public static async Task<bool> TypeAsync(string text, bool physicalKeys = false, CancellationToken ct = default)
     {
         for (var i = 0; i < text.Length; i++)
         {
@@ -34,14 +41,14 @@ internal static class KeystrokeTyper
             {
                 '\r' or '\n' => SendVirtualKey(VkReturn),
                 '\t' => SendVirtualKey(VkTab),
-                _ => SendUnicode(c),
+                _ => physicalKeys ? SendPhysical(c) : SendUnicode(c),
             };
             if (!sent)
             {
                 return false;
             }
 
-            await Task.Delay(KeyDelay, ct);
+            await Task.Delay(physicalKeys ? PhysicalKeyDelay : KeyDelay, ct);
         }
 
         return true;
@@ -53,7 +60,35 @@ internal static class KeystrokeTyper
         return hwnd != IntPtr.Zero && GetWindowThreadProcessId(hwnd, out var pid) != 0 && pid == (uint)Environment.ProcessId;
     }
 
-    private static bool SendVirtualKey(ushort vk) => Send(Key(vk, 0, 0), Key(vk, 0, KeyEventKeyUp));
+    private static bool SendVirtualKey(ushort vk) =>
+        Send(Key(vk, Scan(vk, GetKeyboardLayout(0)), 0), Key(vk, Scan(vk, GetKeyboardLayout(0)), KeyEventKeyUp));
+
+    // touche + Maj/Ctrl/Alt (AltGr = Ctrl+Alt) selon la disposition de Thor, avec code de balayage ; Unicode sinon
+    private static bool SendPhysical(char c)
+    {
+        var layout = GetKeyboardLayout(0);
+        var scan = VkKeyScanEx(c, layout);
+        if (scan == -1 || (scan & 0xFF) == 0xFF)
+        {
+            return SendUnicode(c);
+        }
+
+        var vk = (ushort)(scan & 0xFF);
+        var shiftState = (scan >> 8) & 0xFF;
+        var modifiers = new List<ushort>(3);
+        if ((shiftState & 2) != 0) { modifiers.Add(VkControl); }
+        if ((shiftState & 4) != 0) { modifiers.Add(VkMenu); }
+        if ((shiftState & 1) != 0) { modifiers.Add(VkShift); }
+
+        var inputs = new List<Input>(modifiers.Count * 2 + 2);
+        inputs.AddRange(modifiers.Select(m => Key(m, Scan(m, layout), 0)));
+        inputs.Add(Key(vk, Scan(vk, layout), 0));
+        inputs.Add(Key(vk, Scan(vk, layout), KeyEventKeyUp));
+        inputs.AddRange(Enumerable.Reverse(modifiers).Select(m => Key(m, Scan(m, layout), KeyEventKeyUp)));
+        return Send([.. inputs]);
+    }
+
+    private static ushort Scan(ushort vk, IntPtr layout) => (ushort)MapVirtualKeyEx(vk, 0, layout);
 
     private static bool SendUnicode(char c) => Send(Key(0, c, KeyEventUnicode), Key(0, c, KeyEventUnicode | KeyEventKeyUp));
 
@@ -109,6 +144,15 @@ internal static class KeystrokeTyper
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, Input[] inputs, int size);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern short VkKeyScanEx(char ch, IntPtr layout);
+
+    [DllImport("user32.dll")]
+    private static extern uint MapVirtualKeyEx(uint code, uint mapType, IntPtr layout);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetKeyboardLayout(uint threadId);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();

@@ -121,7 +121,7 @@ public partial class TabHostView : UserControl
         await Task.Delay(250);
         tab.RequestContentFocus();
         await Task.Delay(150);
-        if (!await KeystrokeTyper.TypeAsync(text))
+        if (!await KeystrokeTyper.TypeAsync(text, physicalKeys: tab is WebTabViewModel))
         {
             AppLog.Warn("Saisie du presse-papiers interrompue (fenêtre Thor quittée)");
         }

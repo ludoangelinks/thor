@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.5 — 2026-12-04
+
+- « Coller le presse-papiers en saisie clavier » fonctionne dans la console Web des VM vCenter : dans un onglet Web,
+  le texte est tapé avec de vraies touches (disposition clavier de Thor, Maj/AltGr, codes de balayage) que la console
+  transmet à la VM. La VM doit utiliser la même disposition clavier que le poste.
+
 ## 1.6.4 — 2026-12-04
 
 - Ouvrir une session RDP déjà ouverte (double-clic, palette) affiche son onglet au lieu d'en ouvrir un second : une
