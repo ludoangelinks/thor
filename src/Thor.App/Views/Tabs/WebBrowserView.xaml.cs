@@ -61,11 +61,20 @@ public partial class WebBrowserView : UserControl
             web.CoreWebView2.SourceChanged += (_, _) => OnSourceChanged();
             web.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             _attached = true;
-            NavigateToCurrent();
+            if (tab.Pending is { } pending)
+            {
+                tab.Pending = null;
+                pending.Adopt(web.CoreWebView2);
+            }
+            else
+            {
+                NavigateToCurrent();
+            }
         }
         catch (Exception ex)
         {
             AppLog.Warn("Initialisation de l'onglet Web impossible", ex);
+            AbandonPending();
             ShowMissing(ex is WebView2RuntimeMissingException ? ex.Message : "Impossible d'initialiser la vue Web : " + ex.Message);
         }
         finally
@@ -85,8 +94,18 @@ public partial class WebBrowserView : UserControl
 
     private void OnFocusRequested(object? sender, EventArgs e) => _web?.Focus();
 
+    private void AbandonPending()
+    {
+        if (Tab is { Pending: { } pending } tab)
+        {
+            tab.Pending = null;
+            pending.Abandon();
+        }
+    }
+
     private void Release()
     {
+        AbandonPending();
         if (Tab is { } tab)
         {
             tab.PropertyChanged -= OnTabChanged;
@@ -157,12 +176,15 @@ public partial class WebBrowserView : UserControl
 
     private void OnNewWindow(object? sender, Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs e)
     {
-        e.Handled = true;
-        if (Tab is { } tab && Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri)
-            && AppHost.Current.Get<ITabService>() is TabService service)
+        if (Tab is not { } tab || AppHost.Current.Get<ITabService>() is not TabService service)
         {
-            service.OpenWebPopup(tab, uri);
+            e.Handled = true;
+            return;
         }
+
+        // la vue du popup est donnée à la page (NewWindow) : fenêtre écrite par script ou ouverte par POST (journal Sophos)
+        var uri = Uri.TryCreate(e.Uri, UriKind.Absolute, out var parsed) ? parsed : new Uri("about:blank");
+        service.OpenWebPopup(tab, uri, new PendingWebPopup(e));
     }
 
     private void OnBack(object sender, RoutedEventArgs e)

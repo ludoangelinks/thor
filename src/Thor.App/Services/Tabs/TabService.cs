@@ -107,7 +107,8 @@ public sealed class TabService : ITabService
     }
 
     /// <summary>Ouvre un popup Web (NewWindowRequested) dans un nouvel onglet, même environnement.</summary>
-    public void OpenWebPopup(WebTabViewModel owner, Uri uri) => AddAndActivate(WebTabViewModel.CreatePopup(owner, uri));
+    public void OpenWebPopup(WebTabViewModel owner, Uri uri, PendingWebPopup? pending = null) =>
+        AddAndActivate(WebTabViewModel.CreatePopup(owner, uri, pending));
 
     private void AddAndActivate(SessionTabViewModel tab)
     {
@@ -174,6 +175,12 @@ public sealed class TabService : ITabService
             if (push && tab.Resolved is not null && !(tab is WebTabViewModel { IsPopup: true }) && (tab.SessionId is not null || tab.AdHocRequest is not null))
             {
                 _closed.Push(new ClosedTabInfo(tab.SessionId, tab.AdHocRequest));
+            }
+
+            if (tab is WebTabViewModel { Pending: { } pending } web)
+            {
+                web.Pending = null;
+                pending.Abandon();
             }
 
             await tab.CloseAsync();

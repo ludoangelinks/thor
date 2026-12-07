@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.9 — 2026-12-07
+
+- Les fenêtres ouvertes par une page Web (journal des logs Sophos, `window.open`, formulaire `target=_blank`)
+  s'affichent dans leur onglet : l'onglet reçoit la fenêtre créée par la page au lieu de recharger son adresse, ce qui
+  laissait vide une fenêtre écrite par script ou ouverte par un envoi de formulaire.
+
 ## 1.6.8 — 2026-12-04
 
 - Remplissage des identifiants Web : les 10 s de surveillance ne commencent qu'une fois la page réellement affichée

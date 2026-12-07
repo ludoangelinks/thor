@@ -17,9 +17,10 @@ public sealed partial class WebTabViewModel : SessionTabViewModel
         Web = connection;
     }
 
-    private WebTabViewModel(WebTabViewModel owner, Uri initialUri)
+    private WebTabViewModel(WebTabViewModel owner, Uri initialUri, PendingWebPopup? pending)
         : base(owner.Title, owner.Resolved, null, null, null, owner.ColorHex)
     {
+        Pending = pending;
         Web = owner.Web;
         Owner = owner;
         CurrentUri = initialUri;
@@ -32,8 +33,11 @@ public sealed partial class WebTabViewModel : SessionTabViewModel
 
     public bool IsPopup => Owner is not null;
 
+    /// <summary>Fenêtre de la page d'origine à adopter à la création de la vue (au lieu de naviguer).</summary>
+    public PendingWebPopup? Pending { get; set; }
+
     /// <summary>Dernière URL affichée (renavigation après détachement).</summary>
     public Uri? CurrentUri { get; set; }
 
-    public static WebTabViewModel CreatePopup(WebTabViewModel owner, Uri uri) => new(owner, uri);
+    public static WebTabViewModel CreatePopup(WebTabViewModel owner, Uri uri, PendingWebPopup? pending = null) => new(owner, uri, pending);
 }
