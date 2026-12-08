@@ -16,6 +16,7 @@ public sealed class RdpConnection : IRdpConnection
     private readonly AxMsRdpClient9NotSafeForScripting _rdp;
     private readonly Timer _resizeTimer = new() { Interval = 400 };
     private TaskCompletionSource? _connectTcs;
+    private TaskCompletionSource? _disconnectedTcs;
     private JumpChainLease? _lease;
     private Size _hostSize = Size.Empty;
     private bool _loginComplete;
@@ -213,7 +214,22 @@ public sealed class RdpConnection : IRdpConnection
             return;
         }
 
+        var wasActive = State == ConnectionState.Connected;
+        _disconnectedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await DisconnectAsync();
+        if (wasActive)
+        {
+            // libérer un contrôle encore connecté bloque le thread UI : on attend la déconnexion asynchrone
+            try
+            {
+                await _disconnectedTcs.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            }
+            catch (TimeoutException)
+            {
+                AppLog.Warn("Déconnexion RDP lente : libération forcée (" + Session.Name + ")");
+            }
+        }
+
         _disposed = true;
         _resizeTimer.Dispose();
         try
@@ -272,6 +288,7 @@ public sealed class RdpConnection : IRdpConnection
 
     private void HandleDisconnected(int reason)
     {
+        _disconnectedTcs?.TrySetResult();
         _resizeTimer.Stop();
         _loginComplete = false;
         string? system = null;

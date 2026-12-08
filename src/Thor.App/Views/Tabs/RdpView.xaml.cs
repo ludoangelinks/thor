@@ -24,8 +24,12 @@ public partial class RdpView : UserControl
             if (e.OldValue is RdpTabViewModel old)
             {
                 old.PropertyChanged -= OnTabChanged;
-                old.Closed -= OnTabClosed;
                 old.ContentFocusRequested -= OnFocusRequested;
+                if (e.NewValue is RdpTabViewModel)
+                {
+                    // onglet retiré de la liste avant sa fermeture : l'hôte est libéré à « Closed »
+                    old.Closed -= OnTabClosed;
+                }
             }
 
             if (e.NewValue is RdpTabViewModel now)
@@ -135,6 +139,11 @@ public partial class RdpView : UserControl
 
     private void OnTabClosed(object? sender, EventArgs e)
     {
+        if (sender is RdpTabViewModel closed)
+        {
+            closed.Closed -= OnTabClosed;
+        }
+
         if (_host is null)
         {
             return;

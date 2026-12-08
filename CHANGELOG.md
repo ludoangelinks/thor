@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.19 — 2026-12-08
+
+- Onglets : la fermeture est instantanée. L'onglet disparaît et son voisin s'affiche tout de suite ; la déconnexion
+  (RDP surtout) se termine ensuite en arrière-plan, sans l'état « Déconnexion… » visible ni gel de l'écran.
+
 ## 1.6.18 — 2026-12-08
 
 - RDP via broker (collection RDS) : correction de fond de l'erreur intermittente « impossible de vérifier que les

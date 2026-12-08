@@ -183,14 +183,10 @@ public sealed class TabService : ITabService
                 pending.Abandon();
             }
 
-            await tab.CloseAsync();
             var index = Items.IndexOf(tab);
             Items.Remove(tab);
-            if (_detached.Remove(tab, out var window))
-            {
-                try { window.Close(); } catch (InvalidOperationException) { /* déjà fermée */ }
-            }
-
+            _detached.TryGetValue(tab, out var window);
+            window?.Hide();
             if (ReferenceEquals(_active, tab))
             {
                 _active = null;
@@ -205,6 +201,14 @@ public sealed class TabService : ITabService
             }
 
             TabsChanged?.Invoke(this, EventArgs.Empty);
+
+            // l'onglet disparaît d'abord ; la déconnexion (lente pour RDP) se fait une fois l'écran redessiné
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            await tab.CloseAsync();
+            if (_detached.Remove(tab, out var detached))
+            {
+                try { detached.Close(); } catch (InvalidOperationException) { /* déjà fermée */ }
+            }
         }
         finally
         {
