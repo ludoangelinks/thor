@@ -11,6 +11,7 @@
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewSessionCommand}" />
         <KeyBinding Key="L" Modifiers="Ctrl" Command="{Binding FocusQuickCommand}" />
         <KeyBinding Key="B" Modifiers="Ctrl" Command="{Binding ToggleTreePaneCommand}" />
+        <KeyBinding Key="B" Modifiers="Ctrl+Shift" Command="{Binding ToggleConfigurationPaneCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl" Command="{Binding NextTabCommand}" />
         <KeyBinding Key="Tab" Modifiers="Ctrl+Shift" Command="{Binding PreviousTabCommand}" />
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseTabCommand}" />
@@ -23,7 +24,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0" Title="{x:Static app:AppVersion.WindowTitle}" ToolTip="{x:Static app:AppVersion.Display}">
@@ -59,6 +59,9 @@
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Palette de commandes (Ctrl+K, ou Ctrl+Maj+K dans un terminal)" AutomationProperties.Name="Palette de commandes" AutomationProperties.HelpText="Palette de commandes (Ctrl+K)" Margin="0,0,4,0">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="Search24" /></ui:Button.Icon>
                 </ui:Button>
+                <ui:Button Style="{StaticResource IconButton}" Command="{Binding ToggleConfigurationPaneCommand}" ToolTip="Afficher / masquer le panneau Configuration (Ctrl+Maj+B)" AutomationProperties.Name="Afficher ou masquer le panneau Configuration" Margin="0,0,4,0">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="Info24" /></ui:Button.Icon>
+                </ui:Button>
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding SettingsCommand}" ToolTip="Paramètres" AutomationProperties.Name="Paramètres">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="Settings24" /></ui:Button.Icon>
                 </ui:Button>
@@ -71,7 +74,31 @@
                 <ColumnDefinition x:Name="SplitterColumn" Width="8" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <ContentControl x:Name="TreeHost" Grid.Column="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            <Grid x:Name="LeftPane" Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="120" />
+                    <RowDefinition x:Name="ConfigSplitRow" Height="8" />
+                    <RowDefinition x:Name="ConfigRow" Height="340" MinHeight="0" />
+                </Grid.RowDefinitions>
+                <ContentControl x:Name="TreeHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                <GridSplitter x:Name="ConfigSplitter" Grid.Row="1" Height="8" HorizontalAlignment="Stretch" ResizeDirection="Rows"
+                              ResizeBehavior="PreviousAndNext" Cursor="SizeNS" Focusable="False" ToolTip="Glisser pour redimensionner le panneau Configuration">
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <Grid Background="Transparent">
+                                <Border x:Name="Line" Height="1" VerticalAlignment="Center" Background="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Line" Property="Height" Value="2" />
+                                    <Setter TargetName="Line" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+                <ContentControl x:Name="ConfigHost" Grid.Row="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False" />
+            </Grid>
             <GridSplitter x:Name="Splitter" Grid.Column="1" Width="8" HorizontalAlignment="Stretch" ResizeDirection="Columns"
                           ResizeBehavior="PreviousAndNext" Cursor="SizeWE" Focusable="False" ToolTip="Glisser pour redimensionner l'arbre">
                 <GridSplitter.Template>
@@ -94,7 +121,5 @@
             </GridSplitter>
             <ContentControl x:Name="TabHost" Grid.Column="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False" />
         </Grid>
-
-        <ContentControl x:Name="StatusHost" Grid.Row="3" HorizontalContentAlignment="Stretch" IsTabStop="False" />
     </Grid>
 </ui:FluentWindow>

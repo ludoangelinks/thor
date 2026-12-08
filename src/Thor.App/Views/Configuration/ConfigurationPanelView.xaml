@@ -1,0 +1,205 @@
+<UserControl x:Class="Thor.App.Views.Configuration.ConfigurationPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:ed="clr-namespace:Thor.App.Views.Editor"
+             xmlns:conv="clr-namespace:Thor.App.Converters"
+             xmlns:vm="clr-namespace:Thor.App.ViewModels.Editor"
+             PreviewKeyDown="OnPreviewKeyDown">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:TrueToCollapsedConverter x:Key="TrueToCollapsed" />
+        <conv:ZeroAsEmptyConverter x:Key="ZeroAsEmpty" />
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style TargetType="ed:InheritableFieldPresenter">
+            <Setter Property="Compact" Value="True" />
+        </Style>
+        <Style x:Key="Section" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Margin" Value="0,8,0,6" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="8,4,4,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <ui:Button Grid.Column="1" Appearance="Transparent" Padding="6,3" Command="{Binding OpenFullEditorCommand}"
+                       IsEnabled="{Binding HasSelection}" ToolTip="Toutes les options (rebonds, tunnels…)" AutomationProperties.Name="Toutes les options">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="Edit20" /></ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Column="2" Appearance="Transparent" Padding="6,3"
+                       Command="{Binding DataContext.ToggleConfigurationPaneCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                       ToolTip="Masquer le panneau Configuration" AutomationProperties.Name="Masquer le panneau Configuration">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="Dismiss20" /></ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+
+        <TextBlock Grid.Row="1" Margin="12,8" Opacity="0.6" TextWrapping="Wrap" Text="Sélectionnez une session ou un dossier pour afficher sa configuration."
+                   Visibility="{Binding HasSelection, Converter={StaticResource TrueToCollapsed}}" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+            <StackPanel DataContext="{Binding Editor}" Margin="8,0,16,8">
+                <Border Style="{StaticResource Section}"><TextBlock Text="Affichage" FontWeight="SemiBold" /></Border>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Nom" Style="{StaticResource Label}" />
+                    <ui:TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="(l'hôte)" AutomationProperties.Name="Nom" />
+                </Grid>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Icône" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.IconChoices}" SelectedItem="{Binding SelectedIcon}"
+                              MaxDropDownHeight="360" AutomationProperties.Name="Icône">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentPresenter Width="18" Height="18" Margin="0,0,8,0" Content="{Binding}" ContentTemplate="{StaticResource NodeIconGlyph}" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <ed:InheritableFieldPresenter Field="{Binding Color}">
+                    <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ColorOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding Color.Value}" AutomationProperties.Name="Couleur" />
+                </ed:InheritableFieldPresenter>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Favori" Style="{StaticResource Label}" />
+                    <CheckBox Grid.Column="1" IsChecked="{Binding IsFavorite}" AutomationProperties.Name="Favori" />
+                </Grid>
+
+                <Border Style="{StaticResource Section}"><TextBlock Text="Connexion" FontWeight="SemiBold" /></Border>
+                <StackPanel Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Protocole" Style="{StaticResource Label}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.Protocols}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding Protocol}" AutomationProperties.Name="Protocole" />
+                    </Grid>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Hôte / IP" Style="{StaticResource Label}" />
+                        <ui:TextBox Grid.Column="1" Text="{Binding Host}" AutomationProperties.Name="Hôte" />
+                    </Grid>
+                </StackPanel>
+                <ed:InheritableFieldPresenter Field="{Binding Port}">
+                    <ui:TextBox Text="{Binding Port.Value, Converter={StaticResource ZeroAsEmpty}}" PlaceholderText="Par défaut" AutomationProperties.Name="Port" />
+                </ed:InheritableFieldPresenter>
+                <ed:InheritableFieldPresenter Field="{Binding Username}">
+                    <ui:TextBox Text="{Binding Username.Value}" AutomationProperties.Name="Identifiant" />
+                </ed:InheritableFieldPresenter>
+                <ed:InheritableFieldPresenter Field="{Binding Password}">
+                    <PasswordBox Tag="pw" LostFocus="OnSecretCommitted" ToolTip="{Binding Password.Placeholder}" AutomationProperties.Name="Mot de passe" />
+                </ed:InheritableFieldPresenter>
+                <ed:InheritableFieldPresenter Field="{Binding Domain}" Visibility="{Binding ShowRdp, Converter={StaticResource BoolToVis}}">
+                    <ui:TextBox Text="{Binding Domain.Value}" AutomationProperties.Name="Domaine" />
+                </ed:InheritableFieldPresenter>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Profil d'identifiants" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Profiles}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedProfile}"
+                              AutomationProperties.Name="Profil d'identifiants" />
+                </Grid>
+
+                <StackPanel Visibility="{Binding ShowSsh, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Section}"><TextBlock Text="SSH" FontWeight="SemiBold" /></Border>
+                    <ed:InheritableFieldPresenter Field="{Binding SshAuth}">
+                        <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.SshAuthOptions}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding SshAuth.Value}" AutomationProperties.Name="Authentification SSH" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding KeyPath}">
+                        <ui:TextBox Text="{Binding KeyPath.Value}" AutomationProperties.Name="Clé privée" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding Passphrase}">
+                        <PasswordBox Tag="pp" LostFocus="OnSecretCommitted" ToolTip="{Binding Passphrase.Placeholder}" AutomationProperties.Name="Phrase secrète de la clé" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding KeepAlive}">
+                        <ui:TextBox Text="{Binding KeepAlive.Value}" AutomationProperties.Name="Keepalive en secondes" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding TermType}">
+                        <ui:TextBox Text="{Binding TermType.Value}" AutomationProperties.Name="Type de terminal" />
+                    </ed:InheritableFieldPresenter>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowRdp, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Section}"><TextBlock Text="RDP" FontWeight="SemiBold" /></Border>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpResolution}">
+                        <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ResolutionOptions}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding RdpResolution.Value}" AutomationProperties.Name="Résolution" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpWidth}">
+                        <ui:TextBox Text="{Binding RdpWidth.Value}" AutomationProperties.Name="Largeur" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpHeight}">
+                        <ui:TextBox Text="{Binding RdpHeight.Value}" AutomationProperties.Name="Hauteur" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpNla}">
+                        <CheckBox IsChecked="{Binding RdpNla.Value}" AutomationProperties.Name="Authentification NLA" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpClipboard}">
+                        <CheckBox IsChecked="{Binding RdpClipboard.Value}" AutomationProperties.Name="Presse-papiers" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpDrives}">
+                        <CheckBox IsChecked="{Binding RdpDrives.Value}" AutomationProperties.Name="Lecteurs locaux" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpAudio}">
+                        <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.AudioOptions}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding RdpAudio.Value}" AutomationProperties.Name="Son" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpFullScreen}">
+                        <CheckBox IsChecked="{Binding RdpFullScreen.Value}" AutomationProperties.Name="Plein écran au démarrage" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpAdmin}">
+                        <CheckBox IsChecked="{Binding RdpAdmin.Value}" AutomationProperties.Name="Session d'administration" />
+                    </ed:InheritableFieldPresenter>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowWeb, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Section}"><TextBlock Text="Web" FontWeight="SemiBold" /></Border>
+                    <ed:InheritableFieldPresenter Field="{Binding WebScheme}">
+                        <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.SchemeOptions}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding WebScheme.Value}" AutomationProperties.Name="Schéma" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding WebPath}">
+                        <ui:TextBox Text="{Binding WebPath.Value}" AutomationProperties.Name="Chemin" />
+                    </ed:InheritableFieldPresenter>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Section}"><TextBlock Text="Notes" FontWeight="SemiBold" /></Border>
+                    <ui:TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="54" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" Margin="12,2,12,6" FontSize="11" Opacity="0.7" TextWrapping="Wrap" Text="{Binding Status}" />
+    </Grid>
+</UserControl>

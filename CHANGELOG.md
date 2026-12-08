@@ -6,6 +6,15 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.11 — 2026-12-08
+
+- Panneau « Configuration » sous l'arbre, à la manière de mRemoteNG : propriétés de la session ou du dossier
+  sélectionné (affichage, connexion, SSH, RDP, Web, notes), modifiables sur place et enregistrées dès qu'un champ est
+  validé (sortie du champ ou Entrée). La case à droite d'un champ le fait hériter du dossier parent (valeur héritée en
+  info-bulle) ; le crayon ouvre l'éditeur complet (rebonds, tunnels). Afficher / masquer : bouton ⓘ de la barre
+  d'outils ou Ctrl+Maj+B ; hauteur réglable par glisser, mémorisée.
+- Barre d'état du bas supprimée (les tunnels restent accessibles par la barre d'outils, la sécurité par les Paramètres).
+
 ## 1.6.10 — 2026-12-08
 
 Corrections issues de la vérification en conditions réelles (SSH, SFTP, tunnels, Web, imports, mot de passe maître).

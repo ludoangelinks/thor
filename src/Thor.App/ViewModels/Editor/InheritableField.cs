@@ -116,7 +116,7 @@ public sealed partial class InheritableField<T> : InheritableFieldBase
 /// <summary>Champ secret : jamais réaffiché en clair ; chiffré à l'enregistrement.</summary>
 public sealed partial class SecretField : InheritableFieldBase
 {
-    private readonly string? _stored;
+    private string? _stored;
 
     public SecretField(string name, string label, string? own)
         : base(name, label)
@@ -159,6 +159,9 @@ public sealed partial class SecretField : InheritableFieldBase
             return string.IsNullOrEmpty(_stored) ? null : _stored;
         }
 
-        return protector.Protect(Pending.AsSpan());
+        // mémorisé : un enregistrement suivant sans nouvelle saisie (panneau Configuration) garde ce mot de passe
+        _stored = protector.Protect(Pending.AsSpan());
+        OnPropertyChanged(nameof(Placeholder));
+        return _stored;
     }
 }

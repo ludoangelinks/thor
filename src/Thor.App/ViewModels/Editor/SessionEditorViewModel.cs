@@ -110,6 +110,34 @@ public sealed partial class SessionEditorViewModel : ObservableObject
 
         _loading = false;
         RefreshInherited();
+        PropertyChanged += OnOwnPropertyChanged;
+        foreach (var field in _fields)
+        {
+            field.PropertyChanged += OnFieldChanged;
+        }
+    }
+
+    /// <summary>Une valeur saisie a changé (champ validé) : sert à l'enregistrement automatique du panneau Configuration.</summary>
+    public event EventHandler? Edited;
+
+    /// <summary>Signale une saisie que la liaison ne voit pas (mot de passe).</summary>
+    public void MarkEdited() => Edited?.Invoke(this, EventArgs.Empty);
+
+    private void OnOwnPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(Name) or nameof(Protocol) or nameof(SelectedIcon) or nameof(Host) or nameof(Notes)
+            or nameof(IsFavorite) or nameof(SelectedProfile))
+        {
+            MarkEdited();
+        }
+    }
+
+    private void OnFieldChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is "Value" or nameof(InheritableFieldBase.Inherit))
+        {
+            MarkEdited();
+        }
     }
 
     public bool IsNew { get; }

@@ -2,12 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Thor.App.Composition;
 using Thor.App.Services;
+using Thor.App.ViewModels.Configuration;
 using Thor.App.ViewModels.Tree;
 using Thor.Core.Persistence;
 
 namespace Thor.App.ViewModels.Shell;
 
-/// <summary>Modèle de la fenêtre principale : arbre, barre d'état, connexion rapide et commandes de menu.</summary>
+/// <summary>Modèle de la fenêtre principale : arbre, panneau Configuration, connexion rapide et commandes de menu.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly AppHost _host;
@@ -15,18 +16,22 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isTreeCollapsed;
 
+    [ObservableProperty]
+    private bool _isConfigurationVisible;
+
     public MainViewModel(AppHost host)
     {
         _host = host;
         Tree = new SessionTreeViewModel(host);
-        StatusBar = new StatusBarViewModel(host);
+        Configuration = new ConfigurationPanelViewModel(host, Tree);
         QuickConnect = new QuickConnectViewModel(host);
         _isTreeCollapsed = host.Get<IAppSettingsStore>().Current.TreePaneCollapsed;
+        _isConfigurationVisible = host.Get<IAppSettingsStore>().Current.ConfigurationPaneVisible;
     }
 
     public SessionTreeViewModel Tree { get; }
 
-    public StatusBarViewModel StatusBar { get; }
+    public ConfigurationPanelViewModel Configuration { get; }
 
     public QuickConnectViewModel QuickConnect { get; }
 
@@ -61,6 +66,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void ToggleTreePane() => ToggleTree();
+
+    [RelayCommand]
+    private void ToggleConfigurationPane() => IsConfigurationVisible = !IsConfigurationVisible;
 
     [RelayCommand]
     private void NextTab() => Tabs.ActivateNext();

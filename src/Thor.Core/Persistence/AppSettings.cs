@@ -19,6 +19,8 @@ public class AppSettings
     public List<Guid> LastOpenSessionIds { get; set; } = [];
     public double TreePaneWidth { get; set; } = 280;
     public bool TreePaneCollapsed { get; set; }
+    public bool ConfigurationPaneVisible { get; set; } = true;
+    public double ConfigurationPaneHeight { get; set; } = 340;
     public bool ShowFavoritesOnly { get; set; }
     public WindowPlacementSettings? Window { get; set; }
     public bool CheckUpdatesOnStartup { get; set; } = true;
