@@ -61,15 +61,15 @@
             </Style>
 
             <!-- menus et infobulles : ne suivent pas la fenêtre (popups), la police est liée explicitement -->
-            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource {x:Type ContextMenu}}">
+            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource UiContextMenu}">
                 <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
                 <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
             </Style>
-            <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
+            <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource UiMenuItem}">
                 <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
                 <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
             </Style>
-            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource {x:Type ToolTip}}">
+            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource DefaultToolTipStyle}">
                 <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
                 <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
             </Style>
