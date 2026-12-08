@@ -6,6 +6,13 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.18 — 2026-12-08
+
+- RDP via broker (collection RDS) : correction de fond de l'erreur intermittente « impossible de vérifier que les
+  ordinateurs appartiennent à la même batterie ». Après la redirection, Thor s'authentifie auprès de l'hôte de session
+  sous son propre nom (équivalent de `use redirection server name:i:1` des fichiers .rdp) au lieu de celui du broker,
+  que Kerberos refusait.
+
 ## 1.6.17 — 2026-12-08
 
 - Arbre des sessions : « Trier de A à Z » et « Trier de Z à A » dans le menu clic droit (dossier visé et ses

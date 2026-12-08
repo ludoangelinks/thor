@@ -58,6 +58,7 @@ internal static class RdpSettingsApplier
         }
 
         DisablePrompts(rdp);
+        UseRedirectionServerName(rdp);
         ApplyBrokerAndGateway(rdp, session, gateway);
 
         rdp.ColorDepth = NormalizeColorDepth(session.RdpColorDepth);
@@ -111,6 +112,18 @@ internal static class RdpSettingsApplier
         TrySet("PromptForCredsOnClient", () => ((IMsRdpClientNonScriptable4)ocx).PromptForCredsOnClient = false);
         TrySet("AllowCredentialSaving", () => ((IMsRdpClientNonScriptable4)ocx).AllowCredentialSaving = false);
         TrySet("AllowPromptingForCredentials", () => ((IMsRdpClientNonScriptable5)ocx).AllowPromptingForCredentials = false);
+    }
+
+    /// <summary>
+    /// Après une redirection (broker, batterie), authentifie l'hôte cible sous son propre nom ;
+    /// sinon Kerberos présente le ticket du broker et la cible refuse (« même batterie », code 5383).
+    /// </summary>
+    private static void UseRedirectionServerName(AxMsRdpClient9NotSafeForScripting rdp)
+    {
+        if (rdp.GetOcx() is IMsRdpPreferredRedirectionInfo info)
+        {
+            TrySet("UseRedirectionServerName", () => info.UseRedirectionServerName = true);
+        }
     }
 
     private static void TrySet(string name, Action action)
