@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.15 — 2026-12-08
+
+- RDP : Thor ne plante plus quand Windows affiche l'avertissement de certificat du serveur (premier accès à un
+  serveur, redirection par un broker RDS…). L'avertissement s'affiche et la connexion continue après acceptation.
+
 ## 1.6.14 — 2026-12-08
 
 - Terminal SSH : Ctrl+C copie la sélection (sans sélection, il interrompt la commande comme avant) et Ctrl+V colle le
