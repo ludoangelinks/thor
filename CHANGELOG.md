@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.20 — 2026-12-08
+
+- Palette de recherche : un double clic sur la loupe ne renvoie plus Thor derrière les autres applications (la palette
+  attend la fin de l'activation de la fenêtre avant de se fermer).
+
 ## 1.6.19 — 2026-12-08
 
 - Onglets : la fermeture est instantanée. L'onglet disparaît et son voisin s'affiche tout de suite ; la déconnexion

@@ -44,7 +44,8 @@ public partial class CommandPaletteWindow : FluentWindow
     {
         if (!_connecting)
         {
-            CloseOnce();
+            // fermer pendant le changement d'activation renvoie Thor derrière une autre application
+            Dispatcher.BeginInvoke(CloseOnce, System.Windows.Threading.DispatcherPriority.Background);
         }
     }
 
