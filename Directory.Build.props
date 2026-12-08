@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -8,7 +8,7 @@
     <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
     <Deterministic>true</Deterministic>
     <!-- Version unique de l'application : Ã  incrÃ©menter avant chaque exe partagÃ© (build.ps1 -Bump patch|minor|major). -->
-    <Version>1.6.12</Version>
+    <Version>1.6.13</Version>
     <Product>Thor</Product>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>

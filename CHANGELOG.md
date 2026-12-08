@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.13 — 2026-12-08
+
+- Menus contextuels, sous-menus et infobulles : retour du thème sombre (la 1.6.12 affichait le menu clair de Windows,
+  avec sa barre verticale à gauche). Ils suivent toujours la police et la taille choisies.
+
 ## 1.6.12 — 2026-12-08
 
 - Paramètres › Général : choix de la police de l'application (polices d'interface installées, avec aperçu) et de sa
