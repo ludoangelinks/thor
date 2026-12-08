@@ -6,6 +6,10 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.21 — 2026-12-08
+
+- Barre d'outils : l'icône « Importer » a sa flèche vers le haut.
+
 ## 1.6.20 — 2026-12-08
 
 - Palette de recherche : un double clic sur la loupe ne renvoie plus Thor derrière les autres applications (la palette

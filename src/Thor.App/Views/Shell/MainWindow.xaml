@@ -51,7 +51,7 @@
                     <ui:Button.Icon><ui:SymbolIcon Symbol="FolderAdd24" /></ui:Button.Icon>
                 </ui:Button>
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding ImportCommand}" ToolTip="Importer (mRemoteNG, MobaXterm)" AutomationProperties.Name="Importer" AutomationProperties.HelpText="Importer (mRemoteNG, MobaXterm)" Margin="0,0,2,0">
-                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowDownload24" /></ui:Button.Icon>
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUpload24" /></ui:Button.Icon>
                 </ui:Button>
                 <ui:Button Style="{StaticResource IconButton}" Command="{Binding TunnelsCommand}" ToolTip="Tunnels actifs" AutomationProperties.Name="Tunnels actifs" Margin="0,0,2,0">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowSwap24" /></ui:Button.Icon>
