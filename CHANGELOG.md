@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.16 — 2026-12-08
+
+- RDP via broker (collection RDS) : la redirection vers l'hôte de session n'est plus refusée (« impossible de vérifier
+  que les ordinateurs appartiennent à la même batterie »). Pour ces sessions seulement, la vérification du serveur est
+  désactivée, comme dans mRemoteNG ; les autres sessions gardent l'avertissement de certificat.
+
 ## 1.6.15 — 2026-12-08
 
 - RDP : Thor ne plante plus quand Windows affiche l'avertissement de certificat du serveur (premier accès à un
