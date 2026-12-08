@@ -167,7 +167,14 @@
         if (term.hasSelection()) { post({ type: 'copy', text: term.getSelection() }); }
         return false;
       }
-      if (combo === 'Ctrl+Shift+V') { e.preventDefault(); post({ type: 'requestPaste' }); return false; }
+      // Ctrl+C copie seulement s'il y a une sélection ; sinon il part au serveur (^C, interruption)
+      if (combo === 'Ctrl+C' && term.hasSelection()) {
+        e.preventDefault();
+        post({ type: 'copy', text: term.getSelection() });
+        term.clearSelection();
+        return false;
+      }
+      if (combo === 'Ctrl+Shift+V' || combo === 'Ctrl+V') { e.preventDefault(); post({ type: 'requestPaste' }); return false; }
       if (HOTKEYS[combo]) { e.preventDefault(); post({ type: 'hotkey', combo: combo }); return false; }
       return true;
     });

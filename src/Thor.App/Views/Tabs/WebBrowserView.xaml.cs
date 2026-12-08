@@ -60,6 +60,7 @@ public partial class WebBrowserView : UserControl
             web.CoreWebView2.NewWindowRequested += OnNewWindow;
             web.CoreWebView2.SourceChanged += (_, _) => OnSourceChanged();
             web.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
+            web.CoreWebView2.PermissionRequested += OnPermissionRequested;
             _attached = true;
             if (tab.Pending is { } pending)
             {
@@ -151,6 +152,15 @@ public partial class WebBrowserView : UserControl
     }
 
     private void OnCertificateRejected(object? sender, EventArgs e) => _certificateRejected = true;
+
+    /// <summary>Lecture du presse-papiers accordée sans invite : les consoles Web (vCenter, noVNC…) collent ainsi avec Ctrl+V.</summary>
+    private static void OnPermissionRequested(object? sender, CoreWebView2PermissionRequestedEventArgs e)
+    {
+        if (e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
+        {
+            e.State = CoreWebView2PermissionState.Allow;
+        }
+    }
 
     private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
     {
