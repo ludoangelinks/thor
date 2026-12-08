@@ -6,6 +6,13 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.14 — 2026-12-08
+
+- Terminal SSH : Ctrl+C copie la sélection (sans sélection, il interrompt la commande comme avant) et Ctrl+V colle le
+  presse-papiers. Ctrl+Maj+C et Ctrl+Maj+V restent disponibles.
+- Onglets Web : la lecture du presse-papiers est accordée sans invite, pour coller dans les consoles Web (vCenter,
+  noVNC…).
+
 ## 1.6.13 — 2026-12-08
 
 - Menus contextuels, sous-menus et infobulles : retour du thème sombre (la 1.6.12 affichait le menu clair de Windows,
