@@ -249,6 +249,14 @@ public partial class SessionTreeView : UserControl
 
     private void OnMenuDelete(object sender, RoutedEventArgs e) => _ = Vm.DeleteAsync(Vm.Selected);
 
+    private void OnMenuSortAscending(object sender, RoutedEventArgs e) => _ = Vm.SortAsync(Vm.Selected, descending: false);
+
+    private void OnMenuSortDescending(object sender, RoutedEventArgs e) => _ = Vm.SortAsync(Vm.Selected, descending: true);
+
+    private void OnMenuSortRootAscending(object sender, RoutedEventArgs e) => _ = Vm.SortAsync(null, descending: false);
+
+    private void OnMenuSortRootDescending(object sender, RoutedEventArgs e) => _ = Vm.SortAsync(null, descending: true);
+
     private void OnMenuExpandAll(object sender, RoutedEventArgs e) => Vm.SetAllExpanded(true);
 
     private void OnMenuCollapseAll(object sender, RoutedEventArgs e) => Vm.SetAllExpanded(false);

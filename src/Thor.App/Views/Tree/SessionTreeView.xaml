@@ -116,6 +116,9 @@
             <MenuItem Header="Nouvelle session" Click="OnMenuNewSession" />
             <MenuItem Header="Nouveau dossier" Click="OnMenuNewFolder" />
             <Separator />
+            <MenuItem Header="Trier de A à Z" Click="OnMenuSortAscending" />
+            <MenuItem Header="Trier de Z à A" Click="OnMenuSortDescending" />
+            <Separator />
             <MenuItem Header="Tout déplier" Click="OnMenuExpandAll" />
             <MenuItem Header="Tout replier" Click="OnMenuCollapseAll" />
             <Separator />
@@ -125,6 +128,9 @@
         <ContextMenu x:Key="RootMenu" x:Shared="False">
             <MenuItem Header="Nouvelle session à la racine" Click="OnMenuNewSessionAtRoot" />
             <MenuItem Header="Nouveau dossier à la racine" Click="OnMenuNewFolderAtRoot" />
+            <Separator />
+            <MenuItem Header="Tout trier de A à Z" Click="OnMenuSortRootAscending" />
+            <MenuItem Header="Tout trier de Z à A" Click="OnMenuSortRootDescending" />
             <Separator />
             <MenuItem Header="Tout déplier" Click="OnMenuExpandAll" />
             <MenuItem Header="Tout replier" Click="OnMenuCollapseAll" />

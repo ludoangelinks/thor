@@ -236,6 +236,25 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         await Saver.SaveAsync();
     });
 
+    /// <summary>Trie le dossier visé (ou celui de la session, ou tout l'arbre) et ses sous-dossiers.</summary>
+    public Task SortAsync(TreeNodeViewModel? node, bool descending) => Guard(async () =>
+    {
+        var folder = node?.Node switch
+        {
+            FolderNode f => f,
+            { Parent: { } parent } => parent,
+            _ => _store.Document.Root,
+        };
+        SessionTreeSorter.Sort(folder, descending);
+        await Saver.SaveAsync();
+        var keep = node?.Node.Id;
+        Rebuild();
+        if (keep is { } id)
+        {
+            Reveal(id);
+        }
+    });
+
     /// <summary>« Tout déplier » / « Tout replier » de l'arbre entier.</summary>
     public void SetAllExpanded(bool expanded)
     {
