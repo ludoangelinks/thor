@@ -9,7 +9,11 @@ using Thor.Core.Persistence;
 
 namespace Thor.App.ViewModels.Shell;
 
-public sealed record PaletteItem(SessionNode Session, string Title, string Subtitle, string Path);
+public sealed record PaletteItem(SessionNode Session, string Title, string Subtitle, string Path)
+{
+    /// <summary>Nom annoncé par les lecteurs d'écran.</summary>
+    public override string ToString() => Title;
+}
 
 /// <summary>Palette Ctrl+K : recherche floue (sous-séquence, insensible à la casse et aux accents) parmi les sessions.</summary>
 public sealed partial class CommandPaletteViewModel(AppHost host) : ObservableObject

@@ -6,6 +6,23 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.10 — 2026-12-08
+
+Corrections issues de la vérification en conditions réelles (SSH, SFTP, tunnels, Web, imports, mot de passe maître).
+
+- SFTP : le chmod applique enfin le mode demandé (640 donnait un mode faux) et gère setuid, setgid et sticky ; ces bits
+  sont aussi affichés à la lecture.
+- Terminal : Ctrl+Maj+V ne colle plus le texte deux fois.
+- Empreinte changée (clé SSH ou certificat renouvelé) : le dialogue propose « Oublier l'ancienne empreinte… » ; après
+  confirmation, la reconnexion présente la nouvelle empreinte pour vérification au lieu de rester bloquée.
+- Fermeture d'un onglet Web : plus d'avertissement « CoreWebView2 members cannot be accessed » et le mot de passe en
+  mémoire est toujours effacé.
+- Accessibilité : les lecteurs d'écran annoncent le nom des sessions de l'arbre, des onglets, des entrées de la palette,
+  des tunnels, des éléments de l'aperçu d'import et des dossiers de destination (au lieu d'un nom de classe) ; champs de
+  police et de keepalive nommés ; menu de l'onglet ouvrable au clavier.
+- `THOR_DATA_DIR` : variable d'environnement facultative qui isole toutes les données de Thor (sessions, paramètres,
+  journaux, WebView2) dans un dossier, pour tester sans toucher à l'installation habituelle.
+
 ## 1.6.9 — 2026-12-07
 
 - Les fenêtres ouvertes par une page Web (journal des logs Sophos, `window.open`, formulaire `target=_blank`)

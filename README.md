@@ -102,23 +102,29 @@ Les types non pris en charge (VNC, FTP, série, WSL…) sont ignorés et listés
 
 ### Reste à vérifier en conditions réelles
 
-- [ ] SSH : mot de passe, clé OpenSSH (avec/sans passphrase), keyboard-interactive, clé PPK (lue nativement par SSH.NET ; sinon message de conversion PuTTYgen).
-- [ ] TOFU : première empreinte demandée puis mémorisée ; changement d'empreinte signalé.
-- [ ] Terminal : copier, coller, recherche, redimensionnement, changement de police.
-- [ ] Coloration syntaxique (Paramètres › Terminal) sur un vrai serveur : invite, commande saisie, mots-clés, IP ; vim/htop non altérés.
-- [ ] Keepalive et reconnexion après coupure.
+Vérifié le 2026-12-08 contre un OpenSSH de test (WSL Debian) et une page HTTPS auto-signée locale, Thor isolé par
+`THOR_DATA_DIR` :
+
+- [x] SSH : mot de passe (refus explicite si faux), clé OpenSSH avec/sans passphrase (demandée si absente), keyboard-interactive, clé PPK avec/sans passphrase.
+- [x] TOFU : première empreinte demandée (identique à celle du serveur) puis mémorisée ; changement d'empreinte refusé et signalé, « Oublier l'ancienne empreinte » redemande la nouvelle.
+- [x] Terminal : copier, coller (une seule fois), recherche, redimensionnement (`stty size`), changement de police à chaud.
+- [x] Coloration syntaxique : invite, commande, mots-clés d'erreur, IP ; écran alterné (vim) non altéré.
+- [x] Keepalive (session inactive conservée) et reconnexion après coupure (détectée en moins d'une seconde).
+- [x] Web : certificat auto-signé accepté puis mémorisé ; changement d'empreinte signalé ; remplissage des identifiants ; popup écrite par script.
+- [x] SFTP : navigation, upload, download, file de transferts, chmod (y compris setuid), annulation d'un transfert (fichier partiel supprimé).
+- [x] Rebond (jump host) en SSH et Web.
+- [x] Tunnels -L, -R, -D (SOCKS5) et vue des tunnels actifs (arrêt d'un tunnel).
+- [x] Imports mRemoteNG (GCM et CBC legacy, dossiers et héritage) et MobaXterm (.ini et .mxtsessions) : aperçu, destination, rapport.
+- [x] Mot de passe maître : activer, mémoriser (DPAPI), changer (ancien refusé), déverrouiller au démarrage, supprimer.
+- [x] Conflit multi-poste : « Recharger » et « Écraser ».
+- [x] Restauration des onglets au démarrage.
+- [x] WebView2 absent : message explicite et lien de téléchargement du runtime.
 - [ ] RDP : NLA, redimensionnement dynamique, déconnexion (motif affiché) + reconnexion, plein écran, presse-papiers, lecteurs.
-- [ ] Web : certificat auto-signé accepté puis mémorisé ; changement d'empreinte signalé ; console ESXi (wss) ; « ouvrir dans le navigateur système ».
-- [ ] SFTP : navigation, upload, download, glisser-déposer, chmod, annulation d'un transfert.
-- [ ] Rebond (jump host) en SSH, RDP et Web.
-- [ ] Tunnels -L, -R, -D et vue des tunnels actifs.
-- [ ] Imports mRemoteNG et MobaXterm.
-- [ ] Mot de passe maître : activer, changer, supprimer, mémoriser/oublier.
-- [ ] Conflit multi-poste (sessions.json modifié ailleurs).
-- [ ] Détachement d'un onglet dans une fenêtre.
-- [ ] Restauration des onglets au démarrage.
+- [ ] Rebond (jump host) en RDP.
+- [ ] Web : console ESXi (wss) ; « ouvrir dans le navigateur système ».
+- [ ] SFTP : glisser-déposer depuis l'Explorateur.
+- [ ] Détachement d'un onglet dans une fenêtre ; menu de l'onglet au clavier (Maj+F10).
 - [ ] Airspace : menus, palette et dialogues visibles au-dessus d'un onglet RDP.
-- [ ] WebView2 absent : message explicite.
 
 Pour un test SSH local rapide : activer le serveur OpenSSH de Windows (Paramètres › Fonctionnalités facultatives) ou `sudo apt install openssh-server` dans WSL, puis `ssh <utilisateur>@localhost` dans la barre de connexion rapide.
 

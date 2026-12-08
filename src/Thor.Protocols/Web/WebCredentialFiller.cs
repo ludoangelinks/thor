@@ -122,24 +122,33 @@ internal sealed class WebCredentialFiller
         webView.FrameCreated += OnFrameCreated;
     }
 
+    // le mot de passe est effacé même si le contrôle WebView2 est déjà détruit (désabonnement alors impossible)
     public void Detach()
     {
-        if (_webView is not null)
+        try
         {
-            _webView.BasicAuthenticationRequested -= OnBasicAuthenticationRequested;
-            _webView.NavigationCompleted -= OnNavigationCompleted;
-            _webView.FrameCreated -= OnFrameCreated;
+            if (_webView is not null)
+            {
+                _webView.BasicAuthenticationRequested -= OnBasicAuthenticationRequested;
+                _webView.NavigationCompleted -= OnNavigationCompleted;
+                _webView.FrameCreated -= OnFrameCreated;
+            }
+
+            foreach (var frame in _frames.Keys)
+            {
+                UnhookFrame(frame);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // contrôle déjà détruit : ses abonnements disparaissent avec lui
+        }
+        finally
+        {
             _webView = null;
+            _frames.Clear();
+            _password?.Dispose();
         }
-
-        foreach (var frame in _frames.Keys)
-        {
-            UnhookFrame(frame);
-        }
-
-        _frames.Clear();
-
-        _password?.Dispose();
     }
 
     private bool IsSessionHost(string? uri) =>

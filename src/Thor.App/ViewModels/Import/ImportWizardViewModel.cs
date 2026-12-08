@@ -11,7 +11,11 @@ using Thor.Core.Security;
 namespace Thor.App.ViewModels.Import;
 
 /// <summary>Dossier cible proposé dans l'assistant (libellé indenté).</summary>
-public sealed record FolderChoice(FolderNode Folder, string Label);
+public sealed record FolderChoice(FolderNode Folder, string Label)
+{
+    /// <summary>Nom annoncé par les lecteurs d'écran.</summary>
+    public override string ToString() => Label;
+}
 
 /// <summary>Assistant d'import : fichier, prévisualisation, dossier cible, rapport.</summary>
 public sealed partial class ImportWizardViewModel : ObservableObject

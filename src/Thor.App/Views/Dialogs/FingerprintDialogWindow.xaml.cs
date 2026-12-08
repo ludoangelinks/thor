@@ -19,8 +19,9 @@ public partial class FingerprintDialogWindow : Wpf.Ui.Controls.FluentWindow
         {
             HeadlineText.Text = "ATTENTION : l'empreinte a changé";
             MessageText.Text = $"L'empreinte {(isCert ? "du certificat" : "de la clé d'hôte")} de {target} ne correspond plus à celle mémorisée. "
-                + "Quelqu'un peut usurper ce serveur ; la connexion est refusée. Si le changement est légitime, oubliez l'ancienne empreinte puis reconnectez-vous.";
-            AcceptButton.Visibility = Visibility.Collapsed;
+                + "Quelqu'un peut usurper ce serveur ; la connexion est refusée. Si le changement est légitime (certificat renouvelé, serveur réinstallé), "
+                + "oubliez l'ancienne empreinte puis reconnectez-vous : la nouvelle vous sera présentée pour vérification.";
+            AcceptButton.Content = "Oublier l'ancienne empreinte…";
             CancelButton.Content = "Fermer";
         }
         else

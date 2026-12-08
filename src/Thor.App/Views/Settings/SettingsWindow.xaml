@@ -44,14 +44,14 @@
             <TabItem Header="Terminal" x:Name="TerminalTab">
                 <StackPanel DataContext="{Binding Settings}" Margin="12">
                     <TextBlock Text="Police" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+                    <TextBox AutomationProperties.Name="Police" Text="{Binding FontFamily, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
                     <TextBlock Text="Taille de la police" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding FontSize, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                    <TextBox AutomationProperties.Name="Taille de la police" Text="{Binding FontSize, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" Margin="0,0,0,12" />
                     <CheckBox Content="Copier à la sélection" IsChecked="{Binding CopyOnSelect}" Margin="0,0,0,6" />
                     <CheckBox Content="Coller au clic droit" IsChecked="{Binding RightClickPaste}" Margin="0,0,0,6" />
                     <CheckBox Content="Coloration syntaxique (invite, commandes, erreurs, adresses IP…)" IsChecked="{Binding Highlighting}" Margin="0,0,0,12" />
                     <TextBlock Text="Keepalive SSH (secondes, 0 = désactivé ; valeur globale héritée par les sessions)" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding KeepAliveSeconds, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" />
+                    <TextBox AutomationProperties.Name="Keepalive SSH en secondes" Text="{Binding KeepAliveSeconds, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" />
                 </StackPanel>
             </TabItem>
             <TabItem Header="Sécurité" x:Name="SecurityTab">

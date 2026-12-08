@@ -13,6 +13,9 @@ public sealed record TunnelRow(ActiveTunnel Tunnel)
 {
     public string Session => Tunnel.IsJumpHop ? Tunnel.OwnerName + " (rebond)" : Tunnel.OwnerName;
 
+    /// <summary>Nom annoncé par les lecteurs d'écran (sinon le détail complet de l'enregistrement, identifiants compris).</summary>
+    public override string ToString() => $"{Session}, {Type} {Addresses}";
+
     public string Type => Tunnel.Kind switch
     {
         TunnelKind.Local => "-L",

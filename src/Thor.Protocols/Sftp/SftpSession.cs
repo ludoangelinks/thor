@@ -61,7 +61,26 @@ internal sealed class SftpSession(SftpClient client, string displayName, Action?
     public Task ChmodAsync(string path, int mode, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        return Task.Run(() => client.ChangePermissions(path, (short)(mode & 0xFFF)), ct);
+        return Task.Run(() => client.SetAttributes(path, WithMode(client.GetAttributes(path), mode)), ct);
+    }
+
+    // ChangePermissions de SSH.NET lit les chiffres octaux écrits en décimal (640) et refuse les bits spéciaux :
+    // on règle donc chaque droit à partir des bits Unix fournis par l'interface
+    private static Renci.SshNet.Sftp.SftpFileAttributes WithMode(Renci.SshNet.Sftp.SftpFileAttributes a, int mode)
+    {
+        a.IsUIDBitSet = (mode & 0x800) != 0;
+        a.IsGroupIDBitSet = (mode & 0x400) != 0;
+        a.IsStickyBitSet = (mode & 0x200) != 0;
+        a.OwnerCanRead = (mode & 0x100) != 0;
+        a.OwnerCanWrite = (mode & 0x80) != 0;
+        a.OwnerCanExecute = (mode & 0x40) != 0;
+        a.GroupCanRead = (mode & 0x20) != 0;
+        a.GroupCanWrite = (mode & 0x10) != 0;
+        a.GroupCanExecute = (mode & 0x8) != 0;
+        a.OthersCanRead = (mode & 0x4) != 0;
+        a.OthersCanWrite = (mode & 0x2) != 0;
+        a.OthersCanExecute = (mode & 0x1) != 0;
+        return a;
     }
 
     public async Task UploadFileAsync(string localPath, string remotePath, IProgress<long>? progress, CancellationToken ct)
@@ -129,7 +148,10 @@ internal sealed class SftpSession(SftpClient client, string displayName, Action?
         var mode = PermissionsFormatter.FromFlags(
             f.OwnerCanRead, f.OwnerCanWrite, f.OwnerCanExecute,
             f.GroupCanRead, f.GroupCanWrite, f.GroupCanExecute,
-            f.OthersCanRead, f.OthersCanWrite, f.OthersCanExecute);
+            f.OthersCanRead, f.OthersCanWrite, f.OthersCanExecute)
+            | (f.Attributes.IsUIDBitSet ? 0x800 : 0)
+            | (f.Attributes.IsGroupIDBitSet ? 0x400 : 0)
+            | (f.Attributes.IsStickyBitSet ? 0x200 : 0);
         return new RemoteEntry(f.Name, f.FullName, f.IsDirectory, f.IsSymbolicLink, f.Length, f.LastWriteTimeUtc,
             PermissionsFormatter.Format(mode), mode);
     }

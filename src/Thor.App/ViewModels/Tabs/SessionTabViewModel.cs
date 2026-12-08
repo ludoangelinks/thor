@@ -89,6 +89,9 @@ public abstract partial class SessionTabViewModel : ObservableObject, ISessionTa
 
     public bool IsConnecting => State == ConnectionState.Connecting;
 
+    /// <summary>Nom annoncé par les lecteurs d'écran pour l'onglet.</summary>
+    public override string ToString() => Title;
+
     partial void OnStateChanged(ConnectionState value) => OnPropertyChanged(nameof(IsConnecting));
 
     partial void OnLatencyChanged(TimeSpan? value) => OnPropertyChanged(nameof(LatencyText));

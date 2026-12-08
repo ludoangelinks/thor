@@ -161,12 +161,14 @@
     term.attachCustomKeyEventHandler(function (e) {
       if (e.type !== 'keydown') { return true; }
       var combo = comboOf(e);
+      // preventDefault : sinon Chromium colle aussi lui-même (Ctrl+Maj+V = coller en texte brut) et le texte arrive deux fois
       if (combo === 'Ctrl+Shift+C') {
+        e.preventDefault();
         if (term.hasSelection()) { post({ type: 'copy', text: term.getSelection() }); }
         return false;
       }
-      if (combo === 'Ctrl+Shift+V') { post({ type: 'requestPaste' }); return false; }
-      if (HOTKEYS[combo]) { post({ type: 'hotkey', combo: combo }); return false; }
+      if (combo === 'Ctrl+Shift+V') { e.preventDefault(); post({ type: 'requestPaste' }); return false; }
+      if (HOTKEYS[combo]) { e.preventDefault(); post({ type: 'hotkey', combo: combo }); return false; }
       return true;
     });
 

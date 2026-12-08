@@ -44,6 +44,10 @@ public sealed class WebCertificateGuard
         {
             _webView.ServerCertificateErrorDetected -= OnCertificateError;
         }
+        catch (InvalidOperationException)
+        {
+            // contrôle déjà détruit : ses abonnements disparaissent avec lui
+        }
         catch (Exception ex)
         {
             AppLog.Warn("Détachement de la garde de certificat", ex);

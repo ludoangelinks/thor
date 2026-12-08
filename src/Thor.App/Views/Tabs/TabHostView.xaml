@@ -28,26 +28,30 @@
             </Style.Triggers>
         </Style>
 
+        <!-- sur le TabItem (et non l'en-tête) : ouvrable aussi au clavier (touche Menu, Maj+F10) -->
+        <ContextMenu x:Key="TabMenu" x:Shared="False">
+            <MenuItem Header="Reconnecter" Click="OnReconnect"
+                      IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
+            <MenuItem Header="Dupliquer" Click="OnDuplicate"
+                      IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
+            <MenuItem Header="Détacher" Click="OnDetach"
+                      IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
+            <MenuItem Header="Ouvrir SFTP" Click="OnOpenSftp"
+                      IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Ssh}" />
+            <MenuItem Header="Coller le presse-papiers en saisie clavier" Click="OnTypeClipboard"
+                      IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
+            <Separator />
+            <MenuItem Header="Fermer" Click="OnClose" InputGestureText="Ctrl+Maj+W" />
+        </ContextMenu>
+
+        <Style x:Key="TabItemWithMenu" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+            <Setter Property="ContextMenu" Value="{StaticResource TabMenu}" />
+        </Style>
+
         <DataTemplate x:Key="HeaderTemplate">
             <Border Padding="2,2,2,0" BorderThickness="0,0,0,3"
                     BorderBrush="{Binding ColorHex, Converter={StaticResource HexBrush}}"
                     Background="Transparent" MouseDown="OnHeaderMouseDown">
-                <Border.ContextMenu>
-                    <ContextMenu>
-                        <MenuItem Header="Reconnecter" Click="OnReconnect"
-                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
-                        <MenuItem Header="Dupliquer" Click="OnDuplicate"
-                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
-                        <MenuItem Header="Détacher" Click="OnDetach"
-                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
-                        <MenuItem Header="Ouvrir SFTP" Click="OnOpenSftp"
-                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Ssh}" />
-                        <MenuItem Header="Coller le presse-papiers en saisie clavier" Click="OnTypeClipboard"
-                                  IsEnabled="{Binding Protocol, Converter={StaticResource ProtocolMatch}, ConverterParameter=Any}" />
-                        <Separator />
-                        <MenuItem Header="Fermer" Click="OnClose" InputGestureText="Ctrl+Maj+W" />
-                    </ContextMenu>
-                </Border.ContextMenu>
                 <StackPanel Orientation="Horizontal">
                     <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center"
                              Fill="{Binding State, Converter={StaticResource StateBrush}}" />
@@ -78,7 +82,7 @@
         </Grid.RowDefinitions>
 
         <TabControl x:Name="TabStrip" Grid.Row="0" Style="{StaticResource HeaderOnlyTabControl}"
-                    ItemTemplate="{StaticResource HeaderTemplate}" SelectionChanged="OnSelectionChanged" />
+                    ItemTemplate="{StaticResource HeaderTemplate}" ItemContainerStyle="{StaticResource TabItemWithMenu}" SelectionChanged="OnSelectionChanged" />
 
         <ItemsControl x:Name="Contents" Grid.Row="1" ItemContainerStyle="{StaticResource ContentContainerStyle}">
             <ItemsControl.ItemsPanel>

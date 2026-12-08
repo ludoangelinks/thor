@@ -103,10 +103,29 @@ public sealed class ConnectionInteractionService(AppHost host) : IConnectionInte
         OnUi(() => Task.FromResult(Own(new FingerprintDialogWindow(prompt)).ShowDialog() == true));
 
     public Task ShowFingerprintMismatchAsync(FingerprintPrompt prompt, CancellationToken ct) =>
-        OnUi(() =>
+        OnUi(async () =>
         {
             var shown = prompt with { KnownFingerprint = prompt.KnownFingerprint ?? "(inconnue)" };
-            Own(new FingerprintDialogWindow(shown)).ShowDialog();
-            return Task.FromResult(true);
+            if (Own(new FingerprintDialogWindow(shown)).ShowDialog() != true)
+            {
+                return true;
+            }
+
+            // changement légitime (certificat renouvelé, serveur réinstallé) : la nouvelle empreinte sera de nouveau
+            // présentée pour vérification à la prochaine connexion, jamais acceptée d'office
+            var target = $"{prompt.Host}:{prompt.Port}";
+            var confirmed = await host.Get<IDialogService>().ConfirmAsync(
+                "Oublier l'ancienne empreinte",
+                $"L'empreinte mémorisée pour {target} sera supprimée. À la prochaine connexion, la nouvelle empreinte vous sera présentée : "
+                + "vérifiez-la auprès de l'administrateur du serveur avant de l'accepter.",
+                "Oublier",
+                isDestructive: true);
+            if (confirmed)
+            {
+                await host.Get<IFingerprintStore>().ForgetAsync(prompt.Kind, prompt.Host, prompt.Port, CancellationToken.None);
+                AppLog.Info($"Empreinte oubliée pour {target} ({prompt.Kind})");
+            }
+
+            return true;
         });
 }

@@ -34,6 +34,9 @@ public sealed class ImportPreviewNodeViewModel : ObservableObject
 
     public string Name => Node.Name;
 
+    /// <summary>Nom annoncé par les lecteurs d'écran (sinon le nom du type).</summary>
+    public override string ToString() => Name;
+
     public bool IsFolder => Node is FolderNode;
 
     public string Details { get; } = string.Empty;

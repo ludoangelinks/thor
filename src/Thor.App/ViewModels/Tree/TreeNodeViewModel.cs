@@ -47,6 +47,9 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public string Name => Node.Name;
 
+    /// <summary>Nom annoncé par les lecteurs d'écran (UI Automation lit ToString des éléments d'arbre).</summary>
+    public override string ToString() => Name;
+
     public string Subtitle => Node is SessionNode s ? s.Host : $"{Children.Count}";
 
     /// <summary>Dossiers parents (hors racine), « Client › Site » ; vide à la racine. Affiché dans les résultats de recherche.</summary>
