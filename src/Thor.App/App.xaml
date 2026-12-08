@@ -1,6 +1,7 @@
 <Application x:Class="Thor.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
@@ -11,10 +12,34 @@
                 <ResourceDictionary Source="/Resources/NodeIcons.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- hauteur commune des barres d'outils : champs, boutons texte et boutons-icônes alignés -->
+            <!-- valeurs initiales (12 px) ; ThemeService.ApplyFont les remplace selon la police et la taille choisies -->
+            <FontFamily x:Key="ThorUiFontFamily">Segoe UI</FontFamily>
+            <sys:Double x:Key="ThorUiFontSize">12</sys:Double>
+            <sys:Double x:Key="ThorUiFontSizeSmall">11</sys:Double>
+            <sys:Double x:Key="ThorUiFontSizeLarge">14</sys:Double>
+            <sys:Double x:Key="ThorUiFontSizeTitle">18</sys:Double>
+            <sys:Double x:Key="ThorControlHeight">24</sys:Double>
+            <sys:Double x:Key="ThorCompactControlHeight">22</sys:Double>
+            <sys:Double x:Key="ThorTreeItemHeight">20</sys:Double>
+            <sys:Double x:Key="ThorTabHeaderHeight">28</sys:Double>
+            <sys:Double x:Key="ThorToolbarButtonHeight">28</sys:Double>
+            <sys:Double x:Key="ThorToolbarButtonWidth">32</sys:Double>
+            <Thickness x:Key="ThorControlPadding">6,2,6,2</Thickness>
+            <Thickness x:Key="ThorCompactPadding">4,1,4,1</Thickness>
+            <sys:Double x:Key="ControlContentThemeFontSize">12</sys:Double>
+            <sys:Double x:Key="TextControlThemeMinHeight">24</sys:Double>
+            <Thickness x:Key="TextControlThemePadding">8,3,6,3</Thickness>
+            <Thickness x:Key="ButtonPadding">10,3,10,3</Thickness>
+            <sys:Double x:Key="ComboBoxMinHeight">24</sys:Double>
+            <Thickness x:Key="ComboBoxPadding">8,3,6,3</Thickness>
+            <Thickness x:Key="ComboBoxEditableTextPadding">8,3,6,3</Thickness>
+            <sys:Double x:Key="TreeViewItemFontSize">12</sys:Double>
+            <sys:Double x:Key="TreeViewItemMinHeight">22</sys:Double>
+
+            <!-- hauteur commune des barres d'outils : champs, boutons texte et boutons-icônes alignés (glyphe à taille fixe) -->
             <Style x:Key="IconButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
-                <Setter Property="Width" Value="40" />
-                <Setter Property="Height" Value="36" />
+                <Setter Property="Width" Value="{DynamicResource ThorToolbarButtonWidth}" />
+                <Setter Property="Height" Value="{DynamicResource ThorToolbarButtonHeight}" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="MinHeight" Value="0" />
                 <Setter Property="Padding" Value="0" />
@@ -24,8 +49,8 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <Style x:Key="IconToggleButton" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type ToggleButton}}">
-                <Setter Property="Width" Value="40" />
-                <Setter Property="Height" Value="36" />
+                <Setter Property="Width" Value="{DynamicResource ThorToolbarButtonWidth}" />
+                <Setter Property="Height" Value="{DynamicResource ThorToolbarButtonHeight}" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="MinHeight" Value="0" />
                 <Setter Property="Padding" Value="0" />
@@ -34,6 +59,21 @@
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
+
+            <!-- menus et infobulles : ne suivent pas la fenêtre (popups), la police est liée explicitement -->
+            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource {x:Type ContextMenu}}">
+                <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
+                <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
+            </Style>
+            <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
+                <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
+                <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
+            </Style>
+            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource {x:Type ToolTip}}">
+                <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
+                <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
+            </Style>
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>

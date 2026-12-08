@@ -32,7 +32,9 @@ public sealed class StartupCoordinator(AppHost host)
             AppLog.Warn("Paramètres illisibles : valeurs par défaut utilisées", ex);
         }
 
-        host.Get<IThemeService>().Apply(settings.Current.Theme);
+        var themeService = host.Get<IThemeService>();
+        themeService.Apply(settings.Current.Theme);
+        themeService.ApplyFont(settings.Current.UiFontFamily, settings.Current.UiFontSize);
 
         if (!await LoadSessionsAsync(settings.Current.SessionsFilePath ?? AppPaths.DefaultSessionsFile, store))
         {

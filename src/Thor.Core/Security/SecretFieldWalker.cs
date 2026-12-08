@@ -17,6 +17,7 @@ public static class SecretFieldWalker
         {
             node.Settings.PasswordEnc = transform(node.Settings.PasswordEnc);
             node.Settings.PrivateKeyPassphraseEnc = transform(node.Settings.PrivateKeyPassphraseEnc);
+            node.Settings.RdpGatewayPasswordEnc = transform(node.Settings.RdpGatewayPasswordEnc);
         }
     }
 }

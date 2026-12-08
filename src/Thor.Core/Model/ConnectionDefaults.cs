@@ -15,6 +15,8 @@ public static class ConnectionDefaults
     public const RdpAudioMode RdpAudio = RdpAudioMode.Local;
     public const bool RdpAdminSession = false;
     public const bool RdpStartFullScreen = false;
+    public const RdpGatewayUsage RdpGatewayUsage = Model.RdpGatewayUsage.Never;
+    public const RdpGatewayCredentialsMode RdpGatewayCredentials = RdpGatewayCredentialsMode.SameAsSession;
     public const string WebScheme = "https";
     public const string WebPath = "/";
 

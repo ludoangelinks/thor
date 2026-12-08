@@ -151,6 +151,37 @@
                             <local:InheritableFieldPresenter Field="{Binding RdpAdmin}">
                                 <CheckBox IsChecked="{Binding RdpAdmin.Value}" />
                             </local:InheritableFieldPresenter>
+                            <TextBlock Text="Broker et passerelle" FontWeight="SemiBold" Margin="0,8,0,8" />
+                            <local:InheritableFieldPresenter Field="{Binding RdpLoadBalanceInfo}">
+                                <ui:TextBox Text="{Binding RdpLoadBalanceInfo.Value, UpdateSourceTrigger=PropertyChanged}"
+                                            PlaceholderText="Nom de la collection (ex. MaCollection)"
+                                            ToolTip="Nom de collection seul accepté : le préfixe tsv://MS Terminal Services Plugin.1. est ajouté automatiquement." />
+                            </local:InheritableFieldPresenter>
+                            <local:InheritableFieldPresenter Field="{Binding RdpGatewayUsage}">
+                                <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.GatewayUsageOptions}" DisplayMemberPath="Label"
+                                          SelectedValuePath="Value" SelectedValue="{Binding RdpGatewayUsage.Value}" />
+                            </local:InheritableFieldPresenter>
+                            <StackPanel IsEnabled="{Binding IsGatewayEnabled}">
+                                <local:InheritableFieldPresenter Field="{Binding RdpGatewayHostname}">
+                                    <ui:TextBox Text="{Binding RdpGatewayHostname.Value, UpdateSourceTrigger=PropertyChanged}"
+                                                PlaceholderText="passerelle.exemple.com[:443]" />
+                                </local:InheritableFieldPresenter>
+                                <local:InheritableFieldPresenter Field="{Binding RdpGatewayCredentials}">
+                                    <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.GatewayCredentialOptions}" DisplayMemberPath="Label"
+                                              SelectedValuePath="Value" SelectedValue="{Binding RdpGatewayCredentials.Value}" />
+                                </local:InheritableFieldPresenter>
+                                <StackPanel Visibility="{Binding UsesOwnGatewayCredentials, Converter={StaticResource BoolToVis}}">
+                                    <local:InheritableFieldPresenter Field="{Binding RdpGatewayUsername}">
+                                        <ui:TextBox Text="{Binding RdpGatewayUsername.Value, UpdateSourceTrigger=PropertyChanged}" />
+                                    </local:InheritableFieldPresenter>
+                                    <local:InheritableFieldPresenter Field="{Binding RdpGatewayPassword}">
+                                        <PasswordBox local:InheritableFieldPresenter.Secret="{Binding RdpGatewayPassword}" />
+                                    </local:InheritableFieldPresenter>
+                                    <local:InheritableFieldPresenter Field="{Binding RdpGatewayDomain}">
+                                        <ui:TextBox Text="{Binding RdpGatewayDomain.Value, UpdateSourceTrigger=PropertyChanged}" />
+                                    </local:InheritableFieldPresenter>
+                                </StackPanel>
+                            </StackPanel>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding ShowWeb, Converter={StaticResource BoolToVis}}">

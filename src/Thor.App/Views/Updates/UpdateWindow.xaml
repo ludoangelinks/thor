@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
         <ui:TitleBar Title="Mise à jour disponible" ShowMinimize="False" ShowMaximize="False" />
         <StackPanel Grid.Row="1" Margin="20,8,20,16">
-            <TextBlock Text="{Binding Headline}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
+            <TextBlock Text="{Binding Headline}" FontSize="{DynamicResource ThorUiFontSizeLarge}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
             <TextBlock Text="Notes de version" Margin="0,0,0,4" />
             <TextBox Text="{Binding Notes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="260"
                      VerticalScrollBarVisibility="Auto" AcceptsReturn="True" />

@@ -20,12 +20,12 @@
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
             </ui:Button>
             <Button DockPanel.Dock="Right" Content="Ouvrir dans le navigateur" Margin="4,0,0,0" Click="OnOpenExternal"
-                    Height="36" VerticalContentAlignment="Center" />
+                    Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
             <TextBox x:Name="AddressBox" Text="{Binding AddressText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnAddressKeyDown"
-                     Height="36" VerticalContentAlignment="Center" />
+                     Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
         </DockPanel>
 
-        <Border Grid.Row="1" Padding="10,6" Background="#33D13438"
+        <Border Grid.Row="1" Padding="8,3" Background="#33D13438"
                 Visibility="{Binding ShowReconnect, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Reconnecter" Click="OnReconnect" />

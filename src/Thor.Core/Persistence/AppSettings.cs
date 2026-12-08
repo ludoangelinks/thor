@@ -8,6 +8,8 @@ public class AppSettings
 {
     public int SchemaVersion { get; set; } = 1;
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+    public string UiFontFamily { get; set; } = UiFontOptions.DefaultFamily;
+    public double UiFontSize { get; set; } = UiFontOptions.DefaultSize;
     public string TerminalFontFamily { get; set; } = "Cascadia Mono, Consolas, monospace";
     public double TerminalFontSize { get; set; } = 14;
     public bool TerminalCopyOnSelect { get; set; } = true;

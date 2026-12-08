@@ -10,7 +10,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Padding="10,6" Background="#33D13438"
+        <Border Grid.Row="0" Padding="8,3" Background="#33D13438"
                 Visibility="{Binding ShowReconnect, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Reconnecter" Click="OnReconnect" />
@@ -18,7 +18,7 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="0" Padding="10,6" Background="#33E09F1F"
+        <Border Grid.Row="0" Padding="8,3" Background="#33E09F1F"
                 Visibility="{Binding IsConnecting, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Annuler" Click="OnCancelConnect" />

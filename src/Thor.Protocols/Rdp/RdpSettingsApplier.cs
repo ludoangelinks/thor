@@ -2,10 +2,14 @@ using AxMSTSCLib;
 using Thor.Core.Inheritance;
 using Thor.Core.Logging;
 using Thor.Core.Model;
+using Thor.Core.Rdp;
 using Thor.Core.Security;
 using MSTSCLib;
 
 namespace Thor.Protocols;
+
+/// <summary>Identifiants de passerelle RD Gateway à appliquer (jamais journalisés).</summary>
+internal sealed record RdpGatewayCredentials(string? Username, string? Domain, SecretValue? Password);
 
 /// <summary>Applique une session résolue au contrôle ActiveX (thread UI, contrôle hébergé et chargé).</summary>
 internal static class RdpSettingsApplier
@@ -18,7 +22,8 @@ internal static class RdpSettingsApplier
         string? username,
         string? domain,
         SecretValue? password,
-        Size hostSize)
+        Size hostSize,
+        RdpGatewayCredentials? gateway = null)
     {
         rdp.Server = server;
         rdp.UserName = username ?? string.Empty;
@@ -53,12 +58,46 @@ internal static class RdpSettingsApplier
         }
 
         DisablePrompts(rdp);
+        ApplyBrokerAndGateway(rdp, session, gateway);
 
         rdp.ColorDepth = NormalizeColorDepth(session.RdpColorDepth);
 
         var (width, height) = ComputeDesktopSize(session, hostSize);
         rdp.DesktopWidth = width;
         rdp.DesktopHeight = height;
+    }
+
+    private static void ApplyBrokerAndGateway(
+        AxMsRdpClient9NotSafeForScripting rdp, ResolvedSession session, RdpGatewayCredentials? gateway)
+    {
+        var lbi = RdpGatewayOptions.NormalizeLoadBalanceInfo(session.RdpLoadBalanceInfo);
+        if (lbi is not null)
+        {
+            TrySet("LoadBalanceInfo", () => rdp.AdvancedSettings9.LoadBalanceInfo = RdpGatewayOptions.EncodeLoadBalanceInfo(lbi));
+        }
+
+        var active = RdpGatewayOptions.IsGatewayActive(session);
+        TrySet("GatewayProfileUsageMethod", () => rdp.TransportSettings3.GatewayProfileUsageMethod = 1);
+        TrySet("GatewayUsageMethod", () => rdp.TransportSettings3.GatewayUsageMethod =
+            active ? (uint)RdpGatewayOptions.ToUsageMethod(session.RdpGatewayUsage) : 0u);
+        if (!active)
+        {
+            return;
+        }
+
+        var (host, port) = RdpGatewayOptions.ParseGatewayEndpoint(session.RdpGatewayHostname!);
+        var hostname = port == RdpGatewayOptions.DefaultGatewayPort ? host : host + ":" + port;
+        TrySet("GatewayHostname", () => rdp.TransportSettings3.GatewayHostname = hostname);
+        TrySet("GatewayCredsSource", () => rdp.TransportSettings3.GatewayCredsSource = 0);
+        var shared = session.RdpGatewayCredentials == RdpGatewayCredentialsMode.SameAsSession;
+        TrySet("GatewayCredSharing", () => rdp.TransportSettings3.GatewayCredSharing = shared ? 1u : 0u);
+        if (!shared && gateway is not null)
+        {
+            TrySet("GatewayUsername", () => rdp.TransportSettings3.GatewayUsername = gateway.Username ?? string.Empty);
+            TrySet("GatewayDomain", () => rdp.TransportSettings3.GatewayDomain = gateway.Domain ?? string.Empty);
+            var plain = gateway.Password is { IsEmpty: false } ? gateway.Password.Reveal() : string.Empty;
+            TrySet("GatewayPassword", () => rdp.TransportSettings3.GatewayPassword = plain);
+        }
     }
 
     private static void DisablePrompts(AxMsRdpClient9NotSafeForScripting rdp)

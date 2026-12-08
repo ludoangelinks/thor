@@ -13,7 +13,7 @@
         <conv:NullOrEmptyToCollapsedConverter x:Key="NullOrEmptyToCollapsed" />
 
         <DataTemplate x:Key="NodeRow">
-            <DockPanel Height="24" LastChildFill="True">
+            <DockPanel Height="{DynamicResource ThorTreeItemHeight}" LastChildFill="True">
                 <Border DockPanel.Dock="Left" Width="3" Margin="0,4,4,4" CornerRadius="1.5" Background="{Binding ColorHex, Converter={StaticResource ColorBrush}}">
                     <Border.Style>
                         <Style TargetType="Border">
@@ -52,9 +52,9 @@
                 <Border DockPanel.Dock="Left" Margin="6,0,0,0" Padding="5,0" CornerRadius="7" Height="14" VerticalAlignment="Center"
                         Background="#2EA043" ToolTip="{Binding OpenSessionsText}"
                         Visibility="{Binding HasOpenSessions, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding OpenCount}" FontSize="10" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding OpenCount}" FontSize="{DynamicResource ThorUiFontSizeSmall}" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{Binding Subtitle}" Margin="6,0,0,0" Opacity="0.55" FontSize="11" VerticalAlignment="Center"
+                <TextBlock Text="{Binding Subtitle}" Margin="6,0,0,0" Opacity="0.55" FontSize="{DynamicResource ThorUiFontSizeSmall}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Visibility="{Binding IsFolder, Converter={StaticResource TrueToCollapsed}}" />
             </DockPanel>
@@ -66,7 +66,7 @@
                 <StackPanel Orientation="Horizontal" Margin="21,-3,0,3"
                             Visibility="{Binding FolderPath, Converter={StaticResource NullOrEmptyToCollapsed}}">
                     <ui:SymbolIcon Symbol="Folder16" FontSize="11" Opacity="0.55" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock Text="{Binding FolderPath}" FontSize="11" Opacity="0.55" TextTrimming="CharacterEllipsis"
+                    <TextBlock Text="{Binding FolderPath}" FontSize="{DynamicResource ThorUiFontSizeSmall}" Opacity="0.55" TextTrimming="CharacterEllipsis"
                                ToolTip="{Binding FolderPath}" VerticalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
@@ -136,7 +136,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border Background="Transparent" Width="16" Height="24">
+                        <Border Background="Transparent" Width="16" Height="{DynamicResource ThorTreeItemHeight}">
                             <ui:SymbolIcon x:Name="Chevron" Symbol="ChevronRight20" FontSize="12" Opacity="0.85"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                                 <ui:SymbolIcon.RenderTransform>
@@ -162,6 +162,8 @@
         </Style>
 
         <Style x:Key="NodeItemStyle" TargetType="TreeViewItem">
+            <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
+            <Setter Property="FontFamily" Value="{DynamicResource ThorUiFontFamily}" />
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
             <Setter Property="ContextMenu" Value="{StaticResource NodeMenu}" />
@@ -220,14 +222,14 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="8,8,8,6">
+        <Grid Grid.Row="0" Margin="4,4,4,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ui:TextBox x:Name="SearchBox" PlaceholderText="Rechercher une session…" ClearButtonEnabled="True"
                         Text="{Binding Search.Query, UpdateSourceTrigger=PropertyChanged}"
-                        Height="36" VerticalContentAlignment="Center" />
+                        Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
             <ToggleButton Grid.Column="1" Margin="6,0,0,0" ToolTip="Afficher uniquement les favoris" AutomationProperties.Name="Afficher uniquement les favoris" Style="{StaticResource IconToggleButton}"
                           IsChecked="{Binding Search.FavoritesOnly, Mode=TwoWay}">
                 <ui:SymbolIcon Symbol="Star24" FontSize="16" />

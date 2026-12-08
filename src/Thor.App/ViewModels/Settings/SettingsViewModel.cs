@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Thor.App.Services;
 using Thor.App.Services.Updates;
+using Thor.App.Themes;
 using Thor.Core;
 using Thor.Core.Logging;
 using Thor.Core.Persistence;
@@ -39,6 +40,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _themeIndex = Math.Max(0, Array.IndexOf(Themes, current.Theme));
         _sessionsFilePath = current.SessionsFilePath ?? string.Empty;
         _restoreTabs = current.RestoreTabsOnStartup;
+        _uiFontFamily = UiFontOptions.NormalizeFamily(current.UiFontFamily);
+        _uiFontSize = UiFontOptions.NormalizeSize(current.UiFontSize);
         _fontFamily = current.TerminalFontFamily;
         _fontSize = current.TerminalFontSize;
         _copyOnSelect = current.TerminalCopyOnSelect;
@@ -50,6 +53,40 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public string DefaultSessionsFile => AppPaths.DefaultSessionsFile;
+    public IReadOnlyList<string> UiFontFamilies { get; } = UiFontCatalog.InstalledFamilies();
+
+    public IReadOnlyList<UiFontSizeOption> UiFontSizes { get; } = UiFontOptions.Sizes
+        .Select(s => new UiFontSizeOption(s, s == UiFontOptions.DefaultSize ? $"{s:0.#} px (par défaut)" : $"{s:0.#} px"))
+        .ToList();
+
+    // police et taille de l'interface : application et persistance immédiates
+    [ObservableProperty]
+    private string _uiFontFamily = UiFontOptions.DefaultFamily;
+
+    [ObservableProperty]
+    private double _uiFontSize = UiFontOptions.DefaultSize;
+
+    partial void OnUiFontFamilyChanged(string value) => _ = ApplyUiFontAsync();
+
+    partial void OnUiFontSizeChanged(double value) => _ = ApplyUiFontAsync();
+
+    private async Task ApplyUiFontAsync()
+    {
+        try
+        {
+            var family = UiFontOptions.NormalizeFamily(UiFontFamily);
+            var size = UiFontOptions.NormalizeSize(UiFontSize);
+            _theme.ApplyFont(family, size);
+            _settings.Current.UiFontFamily = family;
+            _settings.Current.UiFontSize = size;
+            await _settings.SaveAsync();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("Enregistrement de la police de l'interface impossible", ex);
+        }
+    }
+
 
     [ObservableProperty]
     private int _themeIndex;
@@ -152,4 +189,11 @@ public sealed partial class SettingsViewModel : ObservableObject
             await _saver.SaveAsync();
         }
     }
+}
+
+/// <summary>Taille de police proposée dans la liste des réglages.</summary>
+public sealed record UiFontSizeOption(double Value, string Label)
+{
+    /// <summary>Nom annoncé par les lecteurs d'écran.</summary>
+    public override string ToString() => Label;
 }

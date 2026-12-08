@@ -12,7 +12,7 @@
         </Grid.RowDefinitions>
         <ui:TitleBar Grid.Row="0" Title="Authentification" ShowMaximize="False" ShowMinimize="False" />
         <StackPanel Grid.Row="1" Margin="24,8,24,20">
-            <TextBlock x:Name="HeaderText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="HeaderText" FontSize="{DynamicResource ThorUiFontSizeLarge}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock x:Name="InstructionText" Margin="0,6,0,8" TextWrapping="Wrap" />
             <StackPanel x:Name="PromptsPanel" />
             <StackPanel Margin="0,16,0,0" Orientation="Horizontal" HorizontalAlignment="Right">

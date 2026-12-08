@@ -53,7 +53,7 @@ public partial class TabHostView : UserControl
         }
     }
 
-    private void OnHeaderMouseDown(object sender, MouseButtonEventArgs e)
+    private void OnTabMouseUp(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Middle && TabOf(sender) is { } tab)
         {

@@ -6,6 +6,22 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.12 — 2026-12-08
+
+- Paramètres › Général : choix de la police de l'application (polices d'interface installées, avec aperçu) et de sa
+  taille (11 à 16 px), appliqués aussitôt à toutes les fenêtres et mémorisés. La police du terminal reste séparée.
+- Interface plus dense par défaut, proche de mRemoteNG : Segoe UI 12 px, lignes de l'arbre, barre d'outils, champs et
+  listes resserrés ; tout suit la taille choisie.
+- Panneau Configuration resserré : Nom, Hôte / IP, Identifiant, Mot de passe et Domaine en tête, puis Protocole, Port,
+  Profil ; affichage (icône, couleur, favori) et notes à la fin.
+- RDP via broker et passerelle : « Broker / collection » (LoadBalanceInfo ; un simple nom de collection devient
+  `tsv://MS Terminal Services Plugin.1.<collection>`) et passerelle RD Gateway (hôte[:port], jamais / toujours /
+  automatique, identifiants identiques à la session, propres ou demandés à la connexion). Réglages héritables par dossier,
+  dans l'éditeur et le panneau Configuration ; mot de passe de passerelle chiffré comme les autres ; passerelle
+  injoignable signalée avant la connexion ; un rebond SSH reste prioritaire sur la passerelle.
+- Import mRemoteNG : passerelle RD (hôte, mode, identifiants) et LoadBalanceInfo repris.
+- Clic molette n'importe où sur un onglet : il se ferme (au relâchement du bouton, comme dans un navigateur).
+
 ## 1.6.11 — 2026-12-08
 
 - Panneau « Configuration » sous l'arbre, à la manière de mRemoteNG : propriétés de la session ou du dossier

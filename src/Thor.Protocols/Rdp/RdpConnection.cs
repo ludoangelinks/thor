@@ -2,6 +2,7 @@ using AxMSTSCLib;
 using Thor.Core.Inheritance;
 using Thor.Core.Logging;
 using Thor.Core.Model;
+using Thor.Core.Rdp;
 using Thor.Core.Security;
 using Timer = System.Windows.Forms.Timer;
 
@@ -77,7 +78,22 @@ public sealed class RdpConnection : IRdpConnection
         {
             await ReleaseLeaseAsync();
             var (server, port) = await ResolveEndpointAsync(ct);
-            if (Session.JumpHostChain.Count == 0)
+            var gatewayActive = RdpGatewayOptions.IsGatewayActive(Session);
+            if (Session.JumpHostChain.Count > 0 && Session.RdpGatewayUsage != RdpGatewayUsage.Never)
+            {
+                AppLog.Info("Passerelle RD ignorée : un rebond SSH est configuré (" + Session.Name + ")");
+            }
+
+            if (gatewayActive)
+            {
+                var (gwHost, gwPort) = RdpGatewayOptions.ParseGatewayEndpoint(Session.RdpGatewayHostname!);
+                var gwErr = await TcpReachability.CheckAsync(gwHost, gwPort, TcpReachability.DefaultTimeout, ct);
+                if (gwErr is not null)
+                {
+                    throw new InvalidOperationException("Passerelle Bureau à distance injoignable : " + gwErr);
+                }
+            }
+            else if (Session.JumpHostChain.Count == 0)
             {
                 var err = await TcpReachability.CheckAsync(Session.Host, Session.Port, TcpReachability.DefaultTimeout, ct);
                 if (err is not null)
@@ -87,6 +103,12 @@ public sealed class RdpConnection : IRdpConnection
             }
 
             ct.ThrowIfCancellationRequested();
+            RdpGatewayCredentials? gatewayCreds = null;
+            if (gatewayActive && Session.RdpGatewayCredentials != RdpGatewayCredentialsMode.SameAsSession)
+            {
+                gatewayCreds = await ResolveGatewayCredentialsAsync(ct);
+            }
+
             string? retryReason = null;
             string? lastUsername = null;
             string? lastDomain = null;
@@ -97,7 +119,7 @@ public sealed class RdpConnection : IRdpConnection
                 lastDomain = domain;
                 using (password)
                 {
-                    RdpSettingsApplier.Apply(_rdp, Session, server, port, username, domain, password, _hostSize);
+                    RdpSettingsApplier.Apply(_rdp, Session, server, port, username, domain, password, _hostSize, gatewayCreds);
                 }
 
                 ct.ThrowIfCancellationRequested();
@@ -262,7 +284,7 @@ public sealed class RdpConnection : IRdpConnection
             // description système indisponible : la table française suffit
         }
 
-        var text = RdpDisconnectReasons.Describe(reason, system);
+        var text = RdpDisconnectReasons.Describe(reason, system, RdpGatewayOptions.IsGatewayActive(Session));
         LastDisconnectReason = text;
         if (State == ConnectionState.Connecting && !_disconnectRequested && RdpDisconnectReasons.IsAuthenticationFailure(reason))
         {
@@ -355,6 +377,47 @@ public sealed class RdpConnection : IRdpConnection
         }
 
         return (response.Username, response.Domain, response.Password);
+    }
+
+    private async Task<RdpGatewayCredentials> ResolveGatewayCredentialsAsync(CancellationToken ct)
+    {
+        if (Session.RdpGatewayCredentials == RdpGatewayCredentialsMode.Own)
+        {
+            SecretValue? password = null;
+            try
+            {
+                password = _context.Secrets.Unprotect(Session.RdpGatewayPasswordEnc);
+            }
+            catch (SecretsLockedException)
+            {
+                password = null;
+            }
+
+            if (!string.IsNullOrEmpty(Session.RdpGatewayUsername) && password is { IsEmpty: false })
+            {
+                return new RdpGatewayCredentials(Session.RdpGatewayUsername, Session.RdpGatewayDomain, password);
+            }
+
+            password?.Dispose();
+        }
+
+        // Prompt (ou identifiants propres incomplets) : jamais enregistré dans la session (SessionId null).
+        var response = await _context.Interaction.RequestCredentialsAsync(
+            new CredentialRequest(
+                null,
+                Session.Name,
+                Session.RdpGatewayHostname ?? string.Empty,
+                Session.RdpGatewayUsername,
+                Session.RdpGatewayDomain,
+                true,
+                $"Identifiants de la passerelle Bureau à distance « {Session.RdpGatewayHostname} »"),
+            ct);
+        if (response is null)
+        {
+            throw new OperationCanceledException("Saisie des identifiants de la passerelle annulée.");
+        }
+
+        return new RdpGatewayCredentials(response.Username, response.Domain, response.Password);
     }
 
     private async Task<(string Server, int Port)> ResolveEndpointAsync(CancellationToken ct)

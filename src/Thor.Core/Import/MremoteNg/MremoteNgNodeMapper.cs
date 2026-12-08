@@ -47,7 +47,7 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
     {
         var folder = new FolderNode { Name = name, IsExpanded = true };
         warning = MapCommon(e, folder.Settings);
-        MapRdp(e, folder.Settings);
+        warning = Combine(warning, MapRdp(e, folder.Settings));
         return folder;
     }
 
@@ -105,7 +105,7 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
         }
         else if (kind == ProtocolKind.Rdp)
         {
-            MapRdp(e, s);
+            warning = Combine(warning, MapRdp(e, s));
         }
 
         _items.Add(new ImportItem(path, name, protocolText, kind, host,
@@ -113,7 +113,7 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
         return session;
     }
 
-    private static void MapRdp(XElement e, ConnectionSettings s)
+    private string? MapRdp(XElement e, ConnectionSettings s)
     {
         if (!Inherits(e, "Resolution"))
         {
@@ -175,13 +175,78 @@ internal sealed partial class MremoteNgNodeMapper(MremoteNgCrypto crypto, ISecre
                 _ => null,
             };
         }
+
+        return MapGateway(e, s);
     }
 
+    // Broker (LoadBalanceInfo) et passerelle RD Gateway ; vide = null, drapeaux Inherit* respectés.
+    private string? MapGateway(XElement e, ConnectionSettings s)
+    {
+        string? warning = null;
+        if (!Inherits(e, "LoadBalanceInfo"))
+        {
+            s.RdpLoadBalanceInfo = NullIfEmpty(Attr(e, "LoadBalanceInfo")?.Trim());
+        }
+
+        if (!Inherits(e, "RDGatewayUsageMethod"))
+        {
+            s.RdpGatewayUsage = Attr(e, "RDGatewayUsageMethod")?.Trim().ToLowerInvariant() switch
+            {
+                "never" => RdpGatewayUsage.Never,
+                "always" => RdpGatewayUsage.Always,
+                "detect" => RdpGatewayUsage.Detect,
+                _ => null,
+            };
+        }
+
+        if (!Inherits(e, "RDGatewayHostname"))
+        {
+            s.RdpGatewayHostname = NullIfEmpty(Attr(e, "RDGatewayHostname")?.Trim());
+        }
+
+        if (!Inherits(e, "RDGatewayUseConnectionCredentials"))
+        {
+            var mode = Attr(e, "RDGatewayUseConnectionCredentials")?.Trim().ToLowerInvariant();
+            s.RdpGatewayCredentials = mode switch
+            {
+                "yes" => RdpGatewayCredentialsMode.SameAsSession,
+                "no" => RdpGatewayCredentialsMode.Own,
+                "smartcard" or "accesstoken" => RdpGatewayCredentialsMode.Prompt,
+                _ => null,
+            };
+            if (mode is "smartcard" or "accesstoken")
+            {
+                warning = "Identifiants de passerelle par carte à puce / jeton non pris en charge — ils seront demandés à la connexion";
+            }
+        }
+
+        if (!Inherits(e, "RDGatewayUsername"))
+        {
+            s.RdpGatewayUsername = NullIfEmpty(Attr(e, "RDGatewayUsername"));
+        }
+
+        if (!Inherits(e, "RDGatewayDomain"))
+        {
+            s.RdpGatewayDomain = NullIfEmpty(Attr(e, "RDGatewayDomain"));
+        }
+
+        if (!Inherits(e, "RDGatewayPassword"))
+        {
+            s.RdpGatewayPasswordEnc = ProtectPassword(e, out var pwWarning, "RDGatewayPassword");
+            warning = Combine(warning, pwWarning is null ? null : "Mot de passe de la passerelle non déchiffrable — importé sans mot de passe");
+        }
+
+        return warning;
+    }
+
+    private static string? Combine(string? first, string? second) =>
+        first is null ? second : second is null ? first : first + " ; " + second;
+
     // Chiffre immédiatement le mot de passe via le protecteur ; aucun clair conservé.
-    private string? ProtectPassword(XElement e, out string? warning)
+    private string? ProtectPassword(XElement e, out string? warning, string attribute = "Password")
     {
         warning = null;
-        var encrypted = Attr(e, "Password");
+        var encrypted = Attr(e, attribute);
         if (string.IsNullOrEmpty(encrypted))
         {
             return null;

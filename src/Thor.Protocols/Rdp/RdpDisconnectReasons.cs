@@ -51,9 +51,12 @@ public static class RdpDisconnectReasons
 
     public static bool IsAuthenticationFailure(int reason) => reason is 2055 or 2567 or 3079 or 8455;
 
+    /// <summary>Plage supposée des codes RD Gateway : sert seulement au message de repli, après la description fournie par Windows.</summary>
+    public static bool IsGatewayFailure(int reason) => reason is >= 5000 and < 8000 && reason != 8455;
+
     public static string? TryGet(int reason) => Table.GetValueOrDefault(reason);
 
-    public static string Describe(int reason, string? systemDescription)
+    public static string Describe(int reason, string? systemDescription, bool viaGateway = false)
     {
         var known = TryGet(reason);
         if (known is not null)
@@ -64,6 +67,11 @@ public static class RdpDisconnectReasons
         if (!string.IsNullOrWhiteSpace(systemDescription))
         {
             return systemDescription.Trim();
+        }
+
+        if (viaGateway && IsGatewayFailure(reason))
+        {
+            return $"Échec de la connexion via la passerelle Bureau à distance (code {reason}).";
         }
 
         return $"Connexion RDP interrompue (code {reason}).";

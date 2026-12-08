@@ -46,18 +46,20 @@
 
         <Style x:Key="TabItemWithMenu" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
             <Setter Property="ContextMenu" Value="{StaticResource TabMenu}" />
+            <!-- clic molette n'importe où sur l'onglet : fermeture (au relâchement, comme un navigateur) -->
+            <EventSetter Event="PreviewMouseUp" Handler="OnTabMouseUp" />
         </Style>
 
         <DataTemplate x:Key="HeaderTemplate">
-            <Border Padding="2,2,2,0" BorderThickness="0,0,0,3"
+            <Border Padding="2,0,2,0" MinHeight="{DynamicResource ThorTabHeaderHeight}" BorderThickness="0,0,0,3"
                     BorderBrush="{Binding ColorHex, Converter={StaticResource HexBrush}}"
-                    Background="Transparent" MouseDown="OnHeaderMouseDown">
+                    Background="Transparent">
                 <StackPanel Orientation="Horizontal">
                     <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center"
                              Fill="{Binding State, Converter={StaticResource StateBrush}}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource HeaderText}" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding LatencyText}" Style="{StaticResource HeaderText}" Margin="6,0,0,0" Opacity="0.6" FontSize="11" VerticalAlignment="Center" />
-                    <Button Margin="8,0,0,0" Padding="4" MinHeight="0" MinWidth="0" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding LatencyText}" Style="{StaticResource HeaderText}" Margin="6,0,0,0" Opacity="0.6" FontSize="{DynamicResource ThorUiFontSizeSmall}" VerticalAlignment="Center" />
+                    <Button Margin="6,0,0,0" Padding="3" MinHeight="0" MinWidth="0" VerticalAlignment="Center"
                             Background="Transparent" BorderThickness="0" ToolTip="Fermer" AutomationProperties.Name="Fermer l'onglet" AutomationProperties.HelpText="Fermer" Click="OnClose">
                         <ui:SymbolIcon Symbol="Dismiss24" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </Button>
@@ -93,6 +95,6 @@
         </ItemsControl>
 
         <TextBlock x:Name="EmptyText" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"
-                   FontSize="16" Text="Aucun onglet ouvert — double-cliquez sur une session ou utilisez la connexion rapide." />
+                   FontSize="{DynamicResource ThorUiFontSizeLarge}" Text="Aucun onglet ouvert — double-cliquez sur une session ou utilisez la connexion rapide." />
     </Grid>
 </UserControl>

@@ -20,7 +20,7 @@
                 <DataTemplate>
                     <StackPanel Margin="0,2">
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                        <TextBlock FontSize="11" Opacity="0.6">
+                        <TextBlock FontSize="{DynamicResource ThorUiFontSizeSmall}" Opacity="0.6">
                             <Run Text="{Binding Subtitle, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding Path, Mode=OneWay}" />
                         </TextBlock>
                     </StackPanel>

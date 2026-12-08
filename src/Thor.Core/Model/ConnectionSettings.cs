@@ -24,6 +24,13 @@ public class ConnectionSettings
     public bool? RdpAdminSession { get; set; }
     public bool? RdpStartFullScreen { get; set; }
     public RdpAudioMode? RdpAudioMode { get; set; }
+    public string? RdpLoadBalanceInfo { get; set; }
+    public RdpGatewayUsage? RdpGatewayUsage { get; set; }
+    public string? RdpGatewayHostname { get; set; }
+    public RdpGatewayCredentialsMode? RdpGatewayCredentials { get; set; }
+    public string? RdpGatewayUsername { get; set; }
+    public string? RdpGatewayDomain { get; set; }
+    public string? RdpGatewayPasswordEnc { get; set; }
     public string? WebScheme { get; set; }
     public string? WebPath { get; set; }
 

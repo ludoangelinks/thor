@@ -12,20 +12,27 @@
         <conv:ZeroAsEmptyConverter x:Key="ZeroAsEmpty" />
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="{DynamicResource ThorCompactControlHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource ThorCompactPadding}" />
+            <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
         </Style>
         <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="{DynamicResource ThorCompactControlHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource ThorCompactPadding}" />
+            <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
+        </Style>
+        <Style TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
+            <Setter Property="MinHeight" Value="{DynamicResource ThorCompactControlHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource ThorCompactPadding}" />
+            <Setter Property="FontSize" Value="{DynamicResource ThorUiFontSize}" />
         </Style>
         <Style TargetType="ed:InheritableFieldPresenter">
             <Setter Property="Compact" Value="True" />
         </Style>
         <Style x:Key="Section" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-            <Setter Property="Padding" Value="6,3" />
-            <Setter Property="Margin" Value="0,8,0,6" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="Margin" Value="0,5,0,3" />
             <Setter Property="CornerRadius" Value="3" />
         </Style>
         <Style x:Key="Label" TargetType="TextBlock">
@@ -41,78 +48,40 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="8,4,4,4">
+        <Grid Margin="6,2,2,2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <ui:Button Grid.Column="1" Appearance="Transparent" Padding="6,3" Command="{Binding OpenFullEditorCommand}"
+            <ui:Button Grid.Column="1" Appearance="Transparent" Padding="4,2" Command="{Binding OpenFullEditorCommand}"
                        IsEnabled="{Binding HasSelection}" ToolTip="Toutes les options (rebonds, tunnels…)" AutomationProperties.Name="Toutes les options">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="Edit20" /></ui:Button.Icon>
             </ui:Button>
-            <ui:Button Grid.Column="2" Appearance="Transparent" Padding="6,3"
+            <ui:Button Grid.Column="2" Appearance="Transparent" Padding="4,2"
                        Command="{Binding DataContext.ToggleConfigurationPaneCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                        ToolTip="Masquer le panneau Configuration" AutomationProperties.Name="Masquer le panneau Configuration">
                 <ui:Button.Icon><ui:SymbolIcon Symbol="Dismiss20" /></ui:Button.Icon>
             </ui:Button>
         </Grid>
 
-        <TextBlock Grid.Row="1" Margin="12,8" Opacity="0.6" TextWrapping="Wrap" Text="Sélectionnez une session ou un dossier pour afficher sa configuration."
+        <TextBlock Grid.Row="1" Margin="10,6" Opacity="0.6" TextWrapping="Wrap" Text="Sélectionnez une session ou un dossier pour afficher sa configuration."
                    Visibility="{Binding HasSelection, Converter={StaticResource TrueToCollapsed}}" />
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
-            <StackPanel DataContext="{Binding Editor}" Margin="8,0,16,8">
-                <Border Style="{StaticResource Section}"><TextBlock Text="Affichage" FontWeight="SemiBold" /></Border>
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <StackPanel DataContext="{Binding Editor}" Margin="6,0,12,6" TextElement.FontSize="{DynamicResource ThorUiFontSize}">
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Text="Nom" Style="{StaticResource Label}" />
                     <ui:TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="(l'hôte)" AutomationProperties.Name="Nom" />
                 </Grid>
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="Icône" Style="{StaticResource Label}" />
-                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.IconChoices}" SelectedItem="{Binding SelectedIcon}"
-                              MaxDropDownHeight="360" AutomationProperties.Name="Icône">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <ContentPresenter Width="18" Height="18" Margin="0,0,8,0" Content="{Binding}" ContentTemplate="{StaticResource NodeIconGlyph}" />
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                <Grid Margin="0,0,0,2" Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Hôte / IP" Style="{StaticResource Label}" />
+                    <ui:TextBox Grid.Column="1" Text="{Binding Host}" AutomationProperties.Name="Hôte" />
                 </Grid>
-                <ed:InheritableFieldPresenter Field="{Binding Color}">
-                    <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ColorOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding Color.Value}" AutomationProperties.Name="Couleur" />
-                </ed:InheritableFieldPresenter>
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="Favori" Style="{StaticResource Label}" />
-                    <CheckBox Grid.Column="1" IsChecked="{Binding IsFavorite}" AutomationProperties.Name="Favori" />
-                </Grid>
-
-                <Border Style="{StaticResource Section}"><TextBlock Text="Connexion" FontWeight="SemiBold" /></Border>
-                <StackPanel Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
-                    <Grid Margin="0,0,0,4">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="Protocole" Style="{StaticResource Label}" />
-                        <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.Protocols}" DisplayMemberPath="Label"
-                                  SelectedValuePath="Value" SelectedValue="{Binding Protocol}" AutomationProperties.Name="Protocole" />
-                    </Grid>
-                    <Grid Margin="0,0,0,4">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="Hôte / IP" Style="{StaticResource Label}" />
-                        <ui:TextBox Grid.Column="1" Text="{Binding Host}" AutomationProperties.Name="Hôte" />
-                    </Grid>
-                </StackPanel>
-                <ed:InheritableFieldPresenter Field="{Binding Port}">
-                    <ui:TextBox Text="{Binding Port.Value, Converter={StaticResource ZeroAsEmpty}}" PlaceholderText="Par défaut" AutomationProperties.Name="Port" />
-                </ed:InheritableFieldPresenter>
                 <ed:InheritableFieldPresenter Field="{Binding Username}">
                     <ui:TextBox Text="{Binding Username.Value}" AutomationProperties.Name="Identifiant" />
                 </ed:InheritableFieldPresenter>
@@ -122,8 +91,17 @@
                 <ed:InheritableFieldPresenter Field="{Binding Domain}" Visibility="{Binding ShowRdp, Converter={StaticResource BoolToVis}}">
                     <ui:TextBox Text="{Binding Domain.Value}" AutomationProperties.Name="Domaine" />
                 </ed:InheritableFieldPresenter>
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid Margin="0,0,0,2" Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Protocole" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.Protocols}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding Protocol}" AutomationProperties.Name="Protocole" />
+                </Grid>
+                <ed:InheritableFieldPresenter Field="{Binding Port}">
+                    <ui:TextBox Text="{Binding Port.Value, Converter={StaticResource ZeroAsEmpty}}" PlaceholderText="Par défaut" AutomationProperties.Name="Port" />
+                </ed:InheritableFieldPresenter>
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Text="Profil d'identifiants" Style="{StaticResource Label}" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding Profiles}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedProfile}"
                               AutomationProperties.Name="Profil d'identifiants" />
@@ -180,6 +158,39 @@
                     <ed:InheritableFieldPresenter Field="{Binding RdpAdmin}">
                         <CheckBox IsChecked="{Binding RdpAdmin.Value}" AutomationProperties.Name="Session d'administration" />
                     </ed:InheritableFieldPresenter>
+
+                    <TextBlock Text="Broker et passerelle" FontWeight="SemiBold" Opacity="0.8" Margin="0,4,0,2" />
+                    <ed:InheritableFieldPresenter Field="{Binding RdpLoadBalanceInfo}">
+                        <ui:TextBox Text="{Binding RdpLoadBalanceInfo.Value}" PlaceholderText="Nom de la collection"
+                                    ToolTip="Nom de collection seul accepté : le préfixe tsv://MS Terminal Services Plugin.1. est ajouté automatiquement."
+                                    AutomationProperties.Name="Broker / collection" />
+                    </ed:InheritableFieldPresenter>
+                    <ed:InheritableFieldPresenter Field="{Binding RdpGatewayUsage}">
+                        <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.GatewayUsageOptions}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Value" SelectedValue="{Binding RdpGatewayUsage.Value}" AutomationProperties.Name="Passerelle RD" />
+                    </ed:InheritableFieldPresenter>
+                    <StackPanel IsEnabled="{Binding IsGatewayEnabled}">
+                        <ed:InheritableFieldPresenter Field="{Binding RdpGatewayHostname}">
+                            <ui:TextBox Text="{Binding RdpGatewayHostname.Value}" PlaceholderText="hôte[:443]" AutomationProperties.Name="Hôte de la passerelle" />
+                        </ed:InheritableFieldPresenter>
+                        <ed:InheritableFieldPresenter Field="{Binding RdpGatewayCredentials}">
+                            <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.GatewayCredentialOptions}" DisplayMemberPath="Label"
+                                      SelectedValuePath="Value" SelectedValue="{Binding RdpGatewayCredentials.Value}" AutomationProperties.Name="Identifiants de la passerelle" />
+                        </ed:InheritableFieldPresenter>
+                        <StackPanel Visibility="{Binding UsesOwnGatewayCredentials, Converter={StaticResource BoolToVis}}">
+                            <ed:InheritableFieldPresenter Field="{Binding RdpGatewayUsername}">
+                                <ui:TextBox Text="{Binding RdpGatewayUsername.Value}" AutomationProperties.Name="Identifiant de la passerelle" />
+                            </ed:InheritableFieldPresenter>
+                            <ed:InheritableFieldPresenter Field="{Binding RdpGatewayPassword}">
+                                <PasswordBox ed:InheritableFieldPresenter.Secret="{Binding RdpGatewayPassword}"
+                                             ed:InheritableFieldPresenter.CommitOnLostFocus="True"
+                                             ToolTip="{Binding RdpGatewayPassword.Placeholder}" AutomationProperties.Name="Mot de passe de la passerelle" />
+                            </ed:InheritableFieldPresenter>
+                            <ed:InheritableFieldPresenter Field="{Binding RdpGatewayDomain}">
+                                <ui:TextBox Text="{Binding RdpGatewayDomain.Value}" AutomationProperties.Name="Domaine de la passerelle" />
+                            </ed:InheritableFieldPresenter>
+                        </StackPanel>
+                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel Visibility="{Binding ShowWeb, Converter={StaticResource BoolToVis}}">
@@ -193,13 +204,39 @@
                     </ed:InheritableFieldPresenter>
                 </StackPanel>
 
+                <Border Style="{StaticResource Section}"><TextBlock Text="Affichage" FontWeight="SemiBold" /></Border>
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Icône" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:SessionEditorViewModel.IconChoices}" SelectedItem="{Binding SelectedIcon}"
+                              MaxDropDownHeight="360" AutomationProperties.Name="Icône">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentPresenter Width="16" Height="16" Margin="0,0,6,0" Content="{Binding}" ContentTemplate="{StaticResource NodeIconGlyph}" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <ed:InheritableFieldPresenter Field="{Binding Color}">
+                    <ComboBox ItemsSource="{x:Static vm:SessionEditorViewModel.ColorOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Value" SelectedValue="{Binding Color.Value}" AutomationProperties.Name="Couleur" />
+                </ed:InheritableFieldPresenter>
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Favori" Style="{StaticResource Label}" />
+                    <CheckBox Grid.Column="1" IsChecked="{Binding IsFavorite}" AutomationProperties.Name="Favori" />
+                </Grid>
+
                 <StackPanel Visibility="{Binding IsSession, Converter={StaticResource BoolToVis}}">
                     <Border Style="{StaticResource Section}"><TextBlock Text="Notes" FontWeight="SemiBold" /></Border>
-                    <ui:TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="54" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
+                    <ui:TextBox Text="{Binding Notes}" AcceptsReturn="True" MinHeight="48" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
 
-        <TextBlock Grid.Row="2" Margin="12,2,12,6" FontSize="11" Opacity="0.7" TextWrapping="Wrap" Text="{Binding Status}" />
+        <TextBlock Grid.Row="2" Margin="10,2,10,4" FontSize="{DynamicResource ThorUiFontSizeSmall}" Opacity="0.7" TextWrapping="Wrap" Text="{Binding Status}" />
     </Grid>
 </UserControl>

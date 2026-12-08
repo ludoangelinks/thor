@@ -98,6 +98,15 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         RdpAudio = Add(new InheritableField<RdpAudioMode>(nameof(s.RdpAudioMode), "Son", s.RdpAudioMode));
         RdpFullScreen = Add(new InheritableField<bool>(nameof(s.RdpStartFullScreen), "Plein écran au démarrage", s.RdpStartFullScreen));
         RdpAdmin = Add(new InheritableField<bool>(nameof(s.RdpAdminSession), "Session d'administration", s.RdpAdminSession));
+        RdpLoadBalanceInfo = Add(new InheritableField<string>(nameof(s.RdpLoadBalanceInfo), "Broker / collection (LoadBalanceInfo)", s.RdpLoadBalanceInfo));
+        RdpGatewayUsage = Add(new InheritableField<RdpGatewayUsage>(nameof(s.RdpGatewayUsage), "Passerelle RD", s.RdpGatewayUsage));
+        RdpGatewayHostname = Add(new InheritableField<string>(nameof(s.RdpGatewayHostname), "Hôte de la passerelle", s.RdpGatewayHostname));
+        RdpGatewayCredentials = Add(new InheritableField<RdpGatewayCredentialsMode>(nameof(s.RdpGatewayCredentials), "Identifiants de la passerelle", s.RdpGatewayCredentials));
+        RdpGatewayUsername = Add(new InheritableField<string>(nameof(s.RdpGatewayUsername), "Identifiant de la passerelle", s.RdpGatewayUsername));
+        RdpGatewayDomain = Add(new InheritableField<string>(nameof(s.RdpGatewayDomain), "Domaine de la passerelle", s.RdpGatewayDomain));
+        RdpGatewayPassword = Add(new SecretField(nameof(s.RdpGatewayPasswordEnc), "Mot de passe de la passerelle", s.RdpGatewayPasswordEnc));
+        RdpGatewayUsage.PropertyChanged += OnGatewayFieldChanged;
+        RdpGatewayCredentials.PropertyChanged += OnGatewayFieldChanged;
         WebScheme = Add(new InheritableField<string>(nameof(s.WebScheme), "Schéma", s.WebScheme));
         WebPath = Add(new InheritableField<string>(nameof(s.WebPath), "Chemin", s.WebPath));
         Color = Add(new InheritableField<string>(nameof(s.Color), "Couleur", s.Color));
@@ -190,6 +199,38 @@ public sealed partial class SessionEditorViewModel : ObservableObject
     public InheritableField<RdpAudioMode> RdpAudio { get; }
     public InheritableField<bool> RdpFullScreen { get; }
     public InheritableField<bool> RdpAdmin { get; }
+    public InheritableField<string> RdpLoadBalanceInfo { get; }
+    public InheritableField<RdpGatewayUsage> RdpGatewayUsage { get; }
+    public InheritableField<string> RdpGatewayHostname { get; }
+    public InheritableField<RdpGatewayCredentialsMode> RdpGatewayCredentials { get; }
+    public InheritableField<string> RdpGatewayUsername { get; }
+    public InheritableField<string> RdpGatewayDomain { get; }
+    public SecretField RdpGatewayPassword { get; }
+
+    /// <summary>Valeur effective de « Passerelle RD » différente de « Jamais » : active les champs de la passerelle.</summary>
+    public bool IsGatewayEnabled => RdpGatewayUsage.Value != Thor.Core.Model.RdpGatewayUsage.Never;
+
+    /// <summary>Identifiants propres à la passerelle (valeur effective).</summary>
+    public bool UsesOwnGatewayCredentials => RdpGatewayCredentials.Value == RdpGatewayCredentialsMode.Own;
+
+    private void OnGatewayFieldChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(IsGatewayEnabled));
+        OnPropertyChanged(nameof(UsesOwnGatewayCredentials));
+    }
+
+    public static IReadOnlyList<Option<RdpGatewayUsage>> GatewayUsageOptions { get; } =
+    [
+        new(Thor.Core.Model.RdpGatewayUsage.Never, "Jamais"), new(Thor.Core.Model.RdpGatewayUsage.Always, "Toujours"),
+        new(Thor.Core.Model.RdpGatewayUsage.Detect, "Automatique (sauf adresses locales)"),
+    ];
+
+    public static IReadOnlyList<Option<RdpGatewayCredentialsMode>> GatewayCredentialOptions { get; } =
+    [
+        new(RdpGatewayCredentialsMode.SameAsSession, "Mêmes que la session"), new(RdpGatewayCredentialsMode.Own, "Identifiants propres"),
+        new(RdpGatewayCredentialsMode.Prompt, "Demander à la connexion"),
+    ];
+
     public InheritableField<string> WebScheme { get; }
     public InheritableField<string> WebPath { get; }
     public InheritableField<string> Color { get; }
@@ -322,11 +363,19 @@ public sealed partial class SessionEditorViewModel : ObservableObject
             s.RdpAudioMode = RdpAudio.Inherit ? null : RdpAudio.Value;
             s.RdpStartFullScreen = OwnBool(RdpFullScreen);
             s.RdpAdminSession = OwnBool(RdpAdmin);
+            s.RdpLoadBalanceInfo = OwnText(RdpLoadBalanceInfo);
+            s.RdpGatewayUsage = RdpGatewayUsage.Inherit ? null : RdpGatewayUsage.Value;
+            s.RdpGatewayHostname = OwnText(RdpGatewayHostname);
+            s.RdpGatewayCredentials = RdpGatewayCredentials.Inherit ? null : RdpGatewayCredentials.Value;
+            s.RdpGatewayUsername = OwnText(RdpGatewayUsername);
+            s.RdpGatewayDomain = OwnText(RdpGatewayDomain);
+            s.RdpGatewayPasswordEnc = RdpGatewayPassword.ToEncrypted(_protector);
             s.WebScheme = OwnText(WebScheme);
             s.WebPath = OwnText(WebPath);
             s.Color = OwnText(Color);
             Password.Pending = null;
             Passphrase.Pending = null;
+            RdpGatewayPassword.Pending = null;
         }
         catch (SecretsLockedException)
         {

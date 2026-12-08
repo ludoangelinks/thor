@@ -21,7 +21,7 @@
                       IsChecked="{Binding FilesPanel.IsOpen, Mode=TwoWay}" ToolTip="Fichiers SFTP (Ctrl+Maj+E)" AutomationProperties.Name="Fichiers SFTP" AutomationProperties.HelpText="Fichiers SFTP (Ctrl+Maj+E)">
             <StackPanel>
                 <ui:SymbolIcon Symbol="FolderOpen24" FontSize="16" HorizontalAlignment="Center" />
-                <TextBlock Text="Fichiers" FontSize="11" Margin="0,6,0,0" HorizontalAlignment="Center">
+                <TextBlock Text="Fichiers" FontSize="{DynamicResource ThorUiFontSizeSmall}" Margin="0,6,0,0" HorizontalAlignment="Center">
                     <TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform>
                 </TextBlock>
             </StackPanel>
@@ -69,8 +69,8 @@
                     <ui:Button.Icon><ui:SymbolIcon Symbol="Dismiss24" /></ui:Button.Icon>
                 </ui:Button>
                 <TextBlock x:Name="SearchCount" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
-                <ToggleButton x:Name="RegexToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="13" Content=".*" ToolTip="Expression régulière" AutomationProperties.Name="Expression régulière" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
-                <ToggleButton x:Name="CaseToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="13" Content="Aa" ToolTip="Respecter la casse" AutomationProperties.Name="Respecter la casse" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
+                <ToggleButton x:Name="RegexToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="{DynamicResource ThorUiFontSize}" Content=".*" ToolTip="Expression régulière" AutomationProperties.Name="Expression régulière" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
+                <ToggleButton x:Name="CaseToggle" DockPanel.Dock="Right" Style="{StaticResource IconToggleButton}" FontSize="{DynamicResource ThorUiFontSize}" Content="Aa" ToolTip="Respecter la casse" AutomationProperties.Name="Respecter la casse" Margin="4,0,0,0" Click="OnSearchOptionChanged" />
                 <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="Suivant (Entrée)" AutomationProperties.Name="Suivant" AutomationProperties.HelpText="Suivant (Entrée)" Margin="4,0,0,0" Click="OnSearchNext">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowDown24" /></ui:Button.Icon>
                 </ui:Button>
@@ -78,11 +78,11 @@
                     <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowUp24" /></ui:Button.Icon>
                 </ui:Button>
                 <TextBox x:Name="SearchBox" ToolTip="Rechercher dans le terminal" AutomationProperties.Name="Rechercher dans le terminal" TextChanged="OnSearchTextChanged" PreviewKeyDown="OnSearchKeyDown"
-                         Height="36" VerticalContentAlignment="Center" />
+                         Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Padding="10,6" Background="#33D13438"
+        <Border Grid.Row="1" Padding="8,3" Background="#33D13438"
                 Visibility="{Binding ShowReconnect, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Reconnecter" Click="OnReconnect" />
@@ -90,7 +90,7 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Padding="10,6" Background="#33E09F1F"
+        <Border Grid.Row="1" Padding="8,3" Background="#33E09F1F"
                 Visibility="{Binding IsConnecting, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Annuler" Click="OnCancelConnect" />

@@ -93,7 +93,14 @@ public sealed class InheritanceResolver(ISessionStore store) : IInheritanceResol
             Get<string>(nameof(ConnectionSettings.WebScheme)),
             Get<string>(nameof(ConnectionSettings.WebPath)),
             GetNullable<string>(nameof(ConnectionSettings.Color)),
-            sources);
+            sources,
+            GetNullable<string>(nameof(ConnectionSettings.RdpLoadBalanceInfo)),
+            Get<RdpGatewayUsage>(nameof(ConnectionSettings.RdpGatewayUsage)),
+            GetNullable<string>(nameof(ConnectionSettings.RdpGatewayHostname)),
+            Get<RdpGatewayCredentialsMode>(nameof(ConnectionSettings.RdpGatewayCredentials)),
+            GetNullable<string>(nameof(ConnectionSettings.RdpGatewayUsername)),
+            GetNullable<string>(nameof(ConnectionSettings.RdpGatewayDomain)),
+            GetNullable<string>(nameof(ConnectionSettings.RdpGatewayPasswordEnc)));
 
         if (s.Protocol != ProtocolKind.Web || !WebAddress.TryParse(s.Host, out var url) || url is null)
         {
@@ -177,6 +184,8 @@ public sealed class InheritanceResolver(ISessionStore store) : IInheritanceResol
         nameof(ConnectionSettings.RdpAudioMode) => ConnectionDefaults.RdpAudio,
         nameof(ConnectionSettings.RdpAdminSession) => ConnectionDefaults.RdpAdminSession,
         nameof(ConnectionSettings.RdpStartFullScreen) => ConnectionDefaults.RdpStartFullScreen,
+        nameof(ConnectionSettings.RdpGatewayUsage) => ConnectionDefaults.RdpGatewayUsage,
+        nameof(ConnectionSettings.RdpGatewayCredentials) => ConnectionDefaults.RdpGatewayCredentials,
         nameof(ConnectionSettings.WebScheme) => ConnectionDefaults.WebScheme,
         nameof(ConnectionSettings.WebPath) => ConnectionDefaults.WebPath,
         _ => null,

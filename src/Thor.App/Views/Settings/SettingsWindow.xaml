@@ -26,6 +26,16 @@
                             <ComboBoxItem Content="Clair" />
                             <ComboBoxItem Content="Système" />
                         </ComboBox>
+                        <TextBlock Text="Police de l'application" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding UiFontFamilies}" SelectedItem="{Binding UiFontFamily}" AutomationProperties.Name="Police de l'application" Width="260" HorizontalAlignment="Left" Margin="0,0,0,12">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="{Binding}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="Taille de la police de l'application" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding UiFontSizes}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding UiFontSize}" AutomationProperties.Name="Taille de la police de l'application" Width="260" HorizontalAlignment="Left" Margin="0,0,0,12" />
                         <TextBlock Text="Fichier de sessions (sessions.json)" Margin="0,0,0,4" />
                         <DockPanel Margin="0,0,0,4">
                             <Button DockPanel.Dock="Right" Content="Par défaut" Command="{Binding ResetSessionsFileCommand}" Margin="6,0,0,0" />
@@ -56,7 +66,7 @@
             </TabItem>
             <TabItem Header="Sécurité" x:Name="SecurityTab">
                 <StackPanel DataContext="{Binding Security}" Margin="12">
-                    <TextBlock Text="{Binding StatusLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding StatusLabel}" FontSize="{DynamicResource ThorUiFontSizeTitle}" FontWeight="SemiBold" Margin="0,0,0,12" />
                     <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12"
                                Text="Les mots de passe enregistrés sont chiffrés (AES-256-GCM). Avec un mot de passe maître, ils ne peuvent être lus qu'après saisie de celui-ci ; en cas de perte, ils sont irrécupérables." />
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">

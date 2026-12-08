@@ -10,7 +10,7 @@
     <StackPanel HorizontalAlignment="Left">
         <StackPanel Orientation="Horizontal">
             <ui:Button x:Name="ToggleButton" Content="Connexion rapide" Appearance="Primary" Click="OnToggle"
-                       Height="36" MinHeight="0" VerticalContentAlignment="Center"
+                       Height="{DynamicResource ThorToolbarButtonHeight}" MinHeight="0" VerticalContentAlignment="Center"
                        ToolTip="Connexion rapide (Ctrl+L). Un seul format au choix : « rdp srv01 », « ssh root@srv01:22 » ou « https://site:8443 ».">
                 <ui:Button.Icon>
                     <ui:SymbolIcon x:Name="BoltIcon" Symbol="Flash24" RenderTransformOrigin="0.5,0.5">
@@ -26,13 +26,13 @@
             <ui:TextBox x:Name="InputBox" Width="0" Opacity="0" Margin="6,0,0,0" Visibility="Collapsed"
                         PlaceholderText="ex. rdp srv01 ou ssh root@srv01 ou https://site"
                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False"
-                        Height="36" VerticalContentAlignment="Center" RenderTransformOrigin="0,0.5">
+                        Height="{DynamicResource ThorToolbarButtonHeight}" VerticalContentAlignment="Center" RenderTransformOrigin="0,0.5">
                 <ui:TextBox.RenderTransform>
                     <TranslateTransform x:Name="InputShift" X="-12" />
                 </ui:TextBox.RenderTransform>
             </ui:TextBox>
         </StackPanel>
-        <TextBlock Text="{Binding Error}" Foreground="IndianRed" FontSize="11" Margin="2,2,0,0" MaxWidth="480" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Error}" Foreground="IndianRed" FontSize="{DynamicResource ThorUiFontSizeSmall}" Margin="2,2,0,0" MaxWidth="480" TextWrapping="Wrap"
                    Visibility="{Binding Error, Converter={StaticResource NullToCollapsed}}" />
     </StackPanel>
 </UserControl>

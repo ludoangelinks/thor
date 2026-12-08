@@ -39,7 +39,14 @@ public record ResolvedSession(
     string WebScheme,
     string WebPath,
     string? Color,
-    IReadOnlyDictionary<string, InheritanceSource> Sources);
+    IReadOnlyDictionary<string, InheritanceSource> Sources,
+    string? RdpLoadBalanceInfo = null,
+    RdpGatewayUsage RdpGatewayUsage = RdpGatewayUsage.Never,
+    string? RdpGatewayHostname = null,
+    RdpGatewayCredentialsMode RdpGatewayCredentials = RdpGatewayCredentialsMode.SameAsSession,
+    string? RdpGatewayUsername = null,
+    string? RdpGatewayDomain = null,
+    string? RdpGatewayPasswordEnc = null);
 
 public static class InheritableFields
 {
@@ -66,6 +73,13 @@ public static class InheritableFields
         nameof(ConnectionSettings.RdpAdminSession),
         nameof(ConnectionSettings.RdpStartFullScreen),
         nameof(ConnectionSettings.RdpAudioMode),
+        nameof(ConnectionSettings.RdpLoadBalanceInfo),
+        nameof(ConnectionSettings.RdpGatewayUsage),
+        nameof(ConnectionSettings.RdpGatewayHostname),
+        nameof(ConnectionSettings.RdpGatewayCredentials),
+        nameof(ConnectionSettings.RdpGatewayUsername),
+        nameof(ConnectionSettings.RdpGatewayDomain),
+        nameof(ConnectionSettings.RdpGatewayPasswordEnc),
         nameof(ConnectionSettings.WebScheme),
         nameof(ConnectionSettings.WebPath),
     ];
