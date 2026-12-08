@@ -28,6 +28,14 @@ public class RdpGatewayOptionsTests
     }
 
     [Theory]
+    [InlineData(null, 2u)]
+    [InlineData("  ", 2u)]
+    [InlineData("Stas", 0u)]
+    [InlineData("tsv://MS Terminal Services Plugin.1.Stas", 0u)]
+    public void ServerAuthenticationLevel_desactive_la_verification_seulement_via_un_broker(string? lbi, uint expected) =>
+        Assert.Equal(expected, RdpGatewayOptions.ServerAuthenticationLevel(lbi));
+
+    [Theory]
     [InlineData(RdpGatewayUsage.Never, 0)]
     [InlineData(RdpGatewayUsage.Always, 1)]
     [InlineData(RdpGatewayUsage.Detect, 2)]

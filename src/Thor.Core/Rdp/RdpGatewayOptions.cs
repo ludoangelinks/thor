@@ -31,6 +31,13 @@ public static class RdpGatewayOptions
         return Encoding.Unicode.GetString(Encoding.UTF8.GetBytes(text));
     }
 
+    /// <summary>
+    /// Niveau d'authentification du serveur : 2 (avertir) par défaut ; 0 via un broker, sinon le client refuse la
+    /// redirection vers l'hôte de session (« impossible de vérifier que les ordinateurs appartiennent à la même batterie »).
+    /// </summary>
+    public static uint ServerAuthenticationLevel(string? loadBalanceInfo) =>
+        NormalizeLoadBalanceInfo(loadBalanceInfo) is null ? 2u : 0u;
+
     public static int ToUsageMethod(RdpGatewayUsage usage) => usage switch
     {
         RdpGatewayUsage.Always => 1,

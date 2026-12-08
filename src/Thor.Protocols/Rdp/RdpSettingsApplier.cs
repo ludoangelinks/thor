@@ -33,7 +33,7 @@ internal static class RdpSettingsApplier
         advanced.RDPPort = port;
         advanced.EnableCredSspSupport = session.RdpUseNla;
         advanced.NegotiateSecurityLayer = true;
-        advanced.AuthenticationLevel = 2;
+        advanced.AuthenticationLevel = RdpGatewayOptions.ServerAuthenticationLevel(session.RdpLoadBalanceInfo);
         advanced.RedirectClipboard = session.RdpRedirectClipboard;
         advanced.RedirectDrives = session.RdpRedirectDrives;
         advanced.AudioRedirectionMode = session.RdpAudioMode switch
