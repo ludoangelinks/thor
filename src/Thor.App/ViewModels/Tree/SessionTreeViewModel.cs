@@ -15,6 +15,7 @@ public sealed partial class SessionTreeViewModel : ObservableObject
     private readonly AppHost _host;
     private readonly ISessionStore _store;
     private readonly Dictionary<Guid, TreeNodeViewModel> _map = [];
+    private TreeNodeViewModel? _firstMatch;
 
     [ObservableProperty]
     private ObservableCollection<TreeNodeViewModel> _roots = [];
@@ -38,7 +39,12 @@ public sealed partial class SessionTreeViewModel : ObservableObject
                 settings.Current.ShowFavoritesOnly = Search.FavoritesOnly;
                 _ = settings.SaveAsync();
             }
+            else if (e.PropertyName == nameof(TreeSearchViewModel.Query) && _firstMatch is { } first)
+            {
+                Select(first);
+            }
         };
+        Search.Updated += () => _firstMatch = TreeFilter.Apply(Roots, Search.IsActive ? Search.Results : null);
         _store.DocumentReplaced += (_, _) => Application.Current.Dispatcher.InvokeAsync(Rebuild);
         Rebuild();
         _openSessions = new OpenSessionTracker(host.Get<ITabService>(), this);
@@ -113,7 +119,12 @@ public sealed partial class SessionTreeViewModel : ObservableObject
             p.IsExpanded = true;
         }
 
-        if (Selected is not null)
+        Select(vm);
+    }
+
+    private void Select(TreeNodeViewModel vm)
+    {
+        if (Selected is not null && Selected != vm)
         {
             Selected.IsSelected = false;
         }
@@ -228,7 +239,7 @@ public sealed partial class SessionTreeViewModel : ObservableObject
         }
 
         Search.Update();
-        if (Selected is { } selected && Search.IsActive && !Search.Results.Contains(selected))
+        if (Selected is { IsFilteredOut: true })
         {
             Selected = null;
         }
@@ -380,6 +391,11 @@ public sealed partial class SessionTreeViewModel : ObservableObject
     {
         foreach (var node in nodes)
         {
+            if (node.IsFilteredOut)
+            {
+                continue;
+            }
+
             yield return node;
             if (node.IsExpanded)
             {

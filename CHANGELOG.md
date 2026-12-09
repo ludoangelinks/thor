@@ -6,6 +6,13 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.22 — 2026-12-09
+
+- Recherche façon mRemoteNG : l'arbre se filtre au lieu d'afficher une liste à part. Les sessions trouvées restent dans
+  leurs dossiers parents (dépliés le temps de la recherche) et Thor se place sur la première. Entrée la connecte,
+  Flèche bas passe dans l'arbre ; en effaçant la recherche, l'arbre retrouve ses dossiers ouverts ou fermés.
+  Le filtre favoris s'affiche de la même façon.
+
 ## 1.6.21 — 2026-12-08
 
 - Barre d'outils : l'icône « Importer » a sa flèche vers le haut.

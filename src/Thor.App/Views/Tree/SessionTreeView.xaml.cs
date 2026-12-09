@@ -64,22 +64,39 @@ public partial class SessionTreeView : UserControl
     private static DependencyObject? ParentOf(DependencyObject node) =>
         node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
 
-    private void ClearSelection()
-    {
-        if (FlatList.SelectedItems.Count > 1)
-        {
-            FlatList.UnselectAll();
-        }
+    private void ClearSelection() => Vm.ClearMultiSelection();
 
-        Vm.ClearMultiSelection();
+    private void OnItemSelected(object sender, RoutedEventArgs e)
+    {
+        if (sender is TreeViewItem item && ReferenceEquals(e.OriginalSource, item))
+        {
+            (item.Template?.FindName("Bd", item) as FrameworkElement ?? item).BringIntoView();
+        }
     }
 
-    private void OnFlatLeftButtonDown(object sender, MouseButtonEventArgs e)
+    /// <summary>Conteneur du nœud (ses parents sont dépliés, donc générés) ; null s'il n'est pas encore affiché.</summary>
+    private TreeViewItem? ContainerOf(TreeNodeViewModel node)
     {
-        if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is null && !IsInside<ScrollBar>(source))
+        var path = new Stack<TreeNodeViewModel>();
+        for (var current = node; current is not null; current = current.Parent)
         {
-            ClearSelection();
+            path.Push(current);
         }
+
+        ItemsControl parent = Tree;
+        TreeViewItem? container = null;
+        while (path.Count > 0)
+        {
+            container = parent.ItemContainerGenerator.ContainerFromItem(path.Pop()) as TreeViewItem;
+            if (container is null)
+            {
+                return null;
+            }
+
+            parent = container;
+        }
+
+        return container;
     }
 
     private void OnTreeLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -117,18 +134,6 @@ public partial class SessionTreeView : UserControl
         }
     }
 
-    private void OnFlatSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        Vm.ClearMultiSelection();
-        if (FlatList.SelectedItems.Count > 1)
-        {
-            foreach (TreeNodeViewModel node in FlatList.SelectedItems)
-            {
-                node.IsMultiSelected = true;
-            }
-        }
-    }
-
     private static bool IsInside<T>(DependencyObject? source) where T : DependencyObject
     {
         for (; source is not null and not TreeViewItem; source = VisualTreeHelper.GetParent(source))
@@ -143,13 +148,6 @@ public partial class SessionTreeView : UserControl
 
     private void OnDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender == FlatList && e.OriginalSource is DependencyObject flatSource && TreeDragDropHandler.NodeAt(flatSource) is { IsFolder: true } folder)
-        {
-            Vm.OpenFolder(folder);
-            e.Handled = true;
-            return;
-        }
-
         if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is { IsFolder: false } node)
         {
             _ = Vm.ConnectAsync(node);
@@ -161,12 +159,6 @@ public partial class SessionTreeView : UserControl
     {
         if (e.OriginalSource is DependencyObject source && TreeDragDropHandler.NodeAt(source) is { } node)
         {
-            if (node.IsMultiSelected && sender == FlatList)
-            {
-                e.Handled = true;
-                return;
-            }
-
             if (!node.IsMultiSelected)
             {
                 Vm.ClearMultiSelection();
@@ -181,10 +173,27 @@ public partial class SessionTreeView : UserControl
     {
         if (e.OriginalSource is TextBox)
         {
-            if (e.Key == Key.Down && Vm.Search.IsActive && FlatList.Items.Count > 0)
+            if (!ReferenceEquals(e.OriginalSource, SearchBox) && !SearchBox.IsAncestorOf((DependencyObject)e.OriginalSource))
             {
-                FlatList.SelectedIndex = Math.Max(0, FlatList.SelectedIndex);
-                (FlatList.ItemContainerGenerator.ContainerFromIndex(FlatList.SelectedIndex) as ListBoxItem)?.Focus();
+                return;
+            }
+
+            if (e.Key == Key.Down && Vm.Selected is { } selected && ContainerOf(selected) is { } container)
+            {
+                container.Focus();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && Vm.Search.IsActive && Vm.Selected is { } target)
+            {
+                if (target.IsFolder)
+                {
+                    Vm.OpenFolder(target);
+                }
+                else
+                {
+                    _ = Vm.ConnectAsync(target);
+                }
+
                 e.Handled = true;
             }
 

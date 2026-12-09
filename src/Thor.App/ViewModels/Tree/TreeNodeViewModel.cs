@@ -52,30 +52,43 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public string Subtitle => Node is SessionNode s ? s.Host : $"{Children.Count}";
 
-    /// <summary>Dossiers parents (hors racine), « Client › Site » ; vide à la racine. Affiché dans les résultats de recherche.</summary>
-    public string FolderPath
-    {
-        get
-        {
-            var names = new List<string>();
-            for (var folder = Node.Parent; folder?.Parent is not null; folder = folder.Parent)
-            {
-                names.Insert(0, folder.Name);
-            }
-
-            return string.Join(" › ", names);
-        }
-    }
-
     public string? ColorHex => Node.Settings.Color;
 
     public bool IsFavorite => Node.IsFavorite;
 
+    /// <summary>Masqué par la recherche ou le filtre favoris (ni résultat, ni parent, ni contenu d'un dossier trouvé).</summary>
+    [ObservableProperty]
+    private bool _isFilteredOut;
+
+    private bool? _filterExpanded;
+
+    /// <summary>Pendant un filtre, l'état déplié est temporaire : le document garde celui choisi hors recherche.</summary>
+    public void ApplyFilter(bool filteredOut, bool? expanded)
+    {
+        IsFilteredOut = filteredOut;
+        if (_filterExpanded != expanded)
+        {
+            _filterExpanded = expanded;
+            OnPropertyChanged(nameof(IsExpanded));
+        }
+    }
+
     public bool IsExpanded
     {
-        get => Node is FolderNode { IsExpanded: true };
+        get => _filterExpanded ?? Node is FolderNode { IsExpanded: true };
         set
         {
+            if (_filterExpanded is not null)
+            {
+                if (_filterExpanded != value)
+                {
+                    _filterExpanded = value;
+                    OnPropertyChanged();
+                }
+
+                return;
+            }
+
             if (Node is FolderNode folder && folder.IsExpanded != value)
             {
                 folder.IsExpanded = value;

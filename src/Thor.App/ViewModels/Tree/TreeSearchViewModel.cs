@@ -5,7 +5,7 @@ using Thor.Core.Persistence;
 
 namespace Thor.App.ViewModels.Tree;
 
-/// <summary>Recherche instantanée (insensible à la casse et aux accents) et filtre favoris : liste plate.</summary>
+/// <summary>Recherche instantanée (insensible à la casse et aux accents) et filtre favoris : nœuds trouvés.</summary>
 public sealed partial class TreeSearchViewModel(Func<SessionDocument> document, Func<Guid, TreeNodeViewModel?> lookup) : ObservableObject
 {
     [ObservableProperty]
@@ -19,7 +19,16 @@ public sealed partial class TreeSearchViewModel(Func<SessionDocument> document, 
 
     public bool IsActive => Query.Trim().Length > 0 || FavoritesOnly;
 
+    /// <summary>Résultats recalculés : l'arbre applique le filtre.</summary>
+    public event Action? Updated;
+
     public void Update()
+    {
+        Compute();
+        Updated?.Invoke();
+    }
+
+    private void Compute()
     {
         OnPropertyChanged(nameof(IsActive));
         if (!IsActive)
