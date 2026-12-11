@@ -6,6 +6,10 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.23 — 2026-12-11
+
+- Onglets web : le texte du bouton « Ouvrir dans le navigateur » n'est plus coupé en bas.
+
 ## 1.6.22 — 2026-12-09
 
 - Recherche façon mRemoteNG : l'arbre se filtre au lieu d'afficher une liste à part. Les sessions trouvées restent dans

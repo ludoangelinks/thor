@@ -20,7 +20,7 @@
                 <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
             </ui:Button>
             <Button DockPanel.Dock="Right" Content="Ouvrir dans le navigateur" Margin="4,0,0,0" Click="OnOpenExternal"
-                    Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
+                    Height="{DynamicResource ThorControlHeight}" Padding="{DynamicResource ThorControlPadding}" VerticalContentAlignment="Center" />
             <TextBox x:Name="AddressBox" Text="{Binding AddressText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnAddressKeyDown"
                      Height="{DynamicResource ThorControlHeight}" VerticalContentAlignment="Center" />
         </DockPanel>
