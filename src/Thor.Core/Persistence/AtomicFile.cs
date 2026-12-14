@@ -18,26 +18,54 @@ public static class AtomicFile
                 await stream.FlushAsync(ct).ConfigureAwait(false);
             }
 
-            if (File.Exists(path))
-            {
-                File.Replace(temp, path, null, true);
-            }
-            else
-            {
-                File.Move(temp, path);
-            }
+            await CommitAsync(temp, path, ct).ConfigureAwait(false);
         }
         catch
         {
-            try
+            // le temporaire n'est effacé que si la cible existe encore : sinon c'est la seule copie des données
+            if (File.Exists(path))
             {
-                File.Delete(temp);
-            }
-            catch (Exception)
-            {
+                try
+                {
+                    File.Delete(temp);
+                }
+                catch (Exception)
+                {
+                }
             }
 
             throw;
+        }
+    }
+
+    private const int CommitAttempts = 8;
+
+    /// <summary>
+    /// Remplace la cible par le temporaire. Un antivirus, l'indexation ou OneDrive peuvent tenir la cible ouverte un
+    /// instant (« Impossible de déplacer le fichier de remplacement ») : on réessaie, et si Windows a déjà écarté
+    /// l'ancienne cible, on termine en déplaçant simplement le temporaire.
+    /// </summary>
+    private static async Task CommitAsync(string temp, string path, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Replace(temp, path, null, true);
+                }
+                else
+                {
+                    File.Move(temp, path);
+                }
+
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < CommitAttempts)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(50 * attempt), ct).ConfigureAwait(false);
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using Thor.Core.Inheritance;
+using Thor.Core.Logging;
 using Thor.Core.Model;
 using Thor.Core.Security;
 using Renci.SshNet;
@@ -71,6 +72,36 @@ internal static class SshClientFactory
     public static async Task<SshHandle> ConnectHandleAsync(
         ResolvedSession logical, string connectHost, int connectPort, ConnectionContext context, CancellationToken ct)
     {
+        try
+        {
+            return await ConnectOnceAsync(logical, connectHost, connectPort, context, ct).ConfigureAwait(false);
+        }
+        catch (SshConnectFailedException ex) when (logical.SshAuthMethod == SshAuthMethod.Auto && IsResetDuringAuthentication(ex))
+        {
+            // certains équipements (routeurs Cisco avec AAA…) coupent la connexion quand on leur envoie le mot de passe
+            // directement : on réessaie une fois en question-réponse, qui répond seul avec le mot de passe enregistré
+            AppLog.Warn($"SSH {logical.Host}:{logical.Port} : connexion coupée pendant l'authentification par mot de passe, nouvel essai en clavier interactif.");
+            return await ConnectOnceAsync(logical with { SshAuthMethod = SshAuthMethod.KeyboardInteractive }, connectHost, connectPort, context, ct)
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Coupure réseau après réception de la clé d'hôte (échange de clés terminé) avec un mot de passe direct tenté.</summary>
+    private static bool IsResetDuringAuthentication(SshConnectFailedException ex) =>
+        ex.Data["thor.hostKeyReceived"] is true && ex.Data["thor.passwordTried"] is true
+        && Chain(ex).Any(e => e is SocketException { SocketErrorCode: SocketError.ConnectionReset or SocketError.ConnectionAborted } or SshConnectionException);
+
+    private static IEnumerable<Exception> Chain(Exception ex)
+    {
+        for (Exception? e = ex; e is not null; e = e.InnerException)
+        {
+            yield return e;
+        }
+    }
+
+    private static async Task<SshHandle> ConnectOnceAsync(
+        ResolvedSession logical, string connectHost, int connectPort, ConnectionContext context, CancellationToken ct)
+    {
         var auth = await SshAuthBuilder.BuildAsync(logical, context, ct).ConfigureAwait(false);
         SshClient? client = null;
         HostTrust? trust = null;
@@ -90,8 +121,16 @@ internal static class SshClientFactory
         }
         catch (Exception ex)
         {
+            var passwordTried = auth.Methods.Any(m => m is PasswordAuthenticationMethod);
             Cleanup(client, auth);
-            throw new SshConnectFailedException(Describe(ex, logical, trust?.Refusal), ex);
+            var keyExchanged = trust?.Fingerprint is not null && trust.Refusal is null;
+            var message = keyExchanged && Chain(ex).Any(e => e is SocketException { SocketErrorCode: SocketError.ConnectionReset or SocketError.ConnectionAborted })
+                ? $"Connexion coupée par {logical.Host}:{logical.Port} pendant l'authentification (identifiant ou mot de passe refusé, ou méthode d'authentification non acceptée)."
+                : Describe(ex, logical, trust?.Refusal);
+            var failure = new SshConnectFailedException(message, ex);
+            failure.Data["thor.hostKeyReceived"] = keyExchanged;
+            failure.Data["thor.passwordTried"] = passwordTried;
+            throw failure;
         }
     }
 

@@ -6,6 +6,14 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.25 — 2026-12-14
+
+- SSH : si un équipement (routeur Cisco…) coupe la connexion quand on lui envoie le mot de passe directement,
+  Thor réessaie une fois en question-réponse avec le mot de passe enregistré. Une coupure pendant
+  l'authentification est désormais signalée comme telle au lieu de « ConnectionReset ».
+- Démarrage : un fichier de Thor tenu ouvert un instant (antivirus, OneDrive) ne fait plus échouer le démarrage
+  ni l'enregistrement ; Thor réessaie, et ne perd plus la nouvelle version si Windows a déjà écarté l'ancienne.
+
 ## 1.6.24 — 2026-12-14
 
 - Onglets web : au premier chargement d'une page de connexion lente (vCenter), l'identifiant et le mot de passe
