@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.27 — 2026-12-14
+
+- SSH : la bannière de connexion envoyée par certains équipements (Cisco) n'ouvre plus une fenêtre vide
+  d'authentification à valider ; Thor y répond seul.
+
 ## 1.6.26 — 2026-12-14
 
 - SSH : Thor n'ouvre plus de connexion de test juste avant la vraie connexion. Certains routeurs (Cisco)

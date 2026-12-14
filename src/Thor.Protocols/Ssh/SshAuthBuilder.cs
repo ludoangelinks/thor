@@ -124,6 +124,12 @@ internal static class SshAuthBuilder
         method.AuthenticationPrompt += (_, e) =>
         {
             var prompts = e.Prompts;
+            // échange sans question (bannière de connexion des Cisco, message d'information) : rien à saisir
+            if (prompts.Count == 0)
+            {
+                return;
+            }
+
             if (password is not null && !passwordUsed && prompts.Count == 1 && !prompts[0].IsEchoed && LooksLikePassword(prompts[0].Request))
             {
                 prompts[0].Response = password.Reveal();
