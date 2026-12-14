@@ -6,6 +6,13 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.26 — 2026-12-14
+
+- SSH : Thor n'ouvre plus de connexion de test juste avant la vraie connexion. Certains routeurs (Cisco)
+  refusaient la seconde connexion arrivée aussitôt après la première (« ConnectionReset ») ; la connexion rapide
+  marchait seulement grâce au délai de saisie du mot de passe. Un hôte muet est toujours abandonné au bout de 5 s.
+- SSH : un équipement qui ferme la connexion avant de s'annoncer est désormais signalé clairement.
+
 ## 1.6.25 — 2026-12-14
 
 - SSH : si un équipement (routeur Cisco…) coupe la connexion quand on lui envoie le mot de passe directement,

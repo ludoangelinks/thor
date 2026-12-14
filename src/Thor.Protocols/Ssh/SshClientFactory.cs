@@ -105,14 +105,36 @@ internal static class SshClientFactory
         var auth = await SshAuthBuilder.BuildAsync(logical, context, ct).ConfigureAwait(false);
         SshClient? client = null;
         HostTrust? trust = null;
+        // une seule connexion TCP (pas de sonde préalable : certains routeurs refusent une connexion qui suit
+        // aussitôt une autre) ; un hôte muet est abandonné au bout de 5 s s'il n'a pas encore présenté sa clé
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var silent = false;
         try
         {
             var info = new ConnectionInfo(connectHost, connectPort, auth.Username, auth.Methods) { Timeout = ConnectTimeout };
             client = new SshClient(info) { KeepAliveInterval = KeepAlive(logical.SshKeepAliveSeconds) };
             trust = new HostTrust(logical, context, ct);
             client.HostKeyReceived += trust.OnHostKeyReceived;
-            await client.ConnectAsync(ct).ConfigureAwait(false);
+            var watched = trust;
+            _ = Task.Delay(TcpReachability.DefaultTimeout, linked.Token).ContinueWith(
+                t =>
+                {
+                    if (!t.IsCanceled && watched.Fingerprint is null)
+                    {
+                        silent = true;
+                        linked.Cancel();
+                    }
+                },
+                CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            await client.ConnectAsync(linked.Token).ConfigureAwait(false);
+            linked.Cancel();
             return new SshHandle(client, auth, trust.Fingerprint ?? string.Empty, trust.Algorithm ?? string.Empty);
+        }
+        catch (OperationCanceledException) when (silent && !ct.IsCancellationRequested)
+        {
+            Cleanup(client, auth);
+            var seconds = (int)TcpReachability.DefaultTimeout.TotalSeconds;
+            throw new SshConnectFailedException($"Hôte injoignable : {logical.Host}:{logical.Port} ne répond pas (délai de {seconds} s dépassé).");
         }
         catch (OperationCanceledException)
         {
@@ -153,8 +175,15 @@ internal static class SshClientFactory
                     return f.Message;
                 case SshAuthenticationException:
                     return "Authentification refusée par le serveur (identifiant, mot de passe ou clé invalides).";
+                case SocketException { SocketErrorCode: SocketError.ConnectionRefused }:
+                    return $"Connexion refusée par {logical.Host}:{logical.Port} (service arrêté ou port fermé).";
+                case SocketException { SocketErrorCode: SocketError.HostNotFound or SocketError.NoData }:
+                    return $"Hôte introuvable : {logical.Host} (vérifiez le nom ou l'adresse).";
                 case SocketException se:
                     return $"Impossible de joindre {logical.Host}:{logical.Port} ({se.SocketErrorCode}).";
+                case SshConnectionException when e.Message.Contains("identification string", StringComparison.Ordinal):
+                    return $"{logical.Host}:{logical.Port} a fermé la connexion avant de s'annoncer en SSH "
+                        + "(équipement saturé ou accès SSH refusé à ce poste).";
                 case SshOperationTimeoutException or TimeoutException:
                     return $"Délai dépassé lors de la connexion à {logical.Host}:{logical.Port}.";
             }
