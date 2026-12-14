@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.24 — 2026-12-14
+
+- Onglets web : au premier chargement d'une page de connexion lente (vCenter), l'identifiant et le mot de passe
+  restent remplis sans avoir à rafraîchir. Thor surveille le formulaire 60 s (au lieu de 10) et le remplit de
+  nouveau s'il est vidé, tant que tu n'as ni tapé ni cliqué dans la page.
+
 ## 1.6.23 — 2026-12-11
 
 - Onglets web : le texte du bouton « Ouvrir dans le navigateur » n'est plus coupé en bas.

@@ -31,7 +31,7 @@ internal sealed class WebCredentialFiller
             setter.set.call(el, v);
             notify(el);
             // pages qui branchent leurs gestionnaires après le chargement (vCenter réactive « Login » sur keyup/blur)
-            [400, 1200, 3000].forEach(function (ms) { setTimeout(function () { if (el.value === v) { notify(el); } }, ms); });
+            [400, 1200, 3000, 6000, 10000, 20000].forEach(function (ms) { setTimeout(function () { if (el.value === v) { notify(el); } }, ms); });
           }
           function notify(el) {
             el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -58,8 +58,8 @@ internal sealed class WebCredentialFiller
             var named = document.querySelector('input[name*="user" i], input[id*="user" i], input[name*="login" i], input[id*="login" i], input[name*="mail" i]');
             return visible(named) ? named : null;
           }
-          // au premier chargement (lent), la page peut vider les champs après le remplissage (vCenter) : on surveille
-          // 10 s et on remplit de nouveau un formulaire vidé, jusqu'à ce que l'utilisateur tape ou clique lui-même
+          // au premier chargement (cache vide, appliance lente), la page peut vider les champs bien après le remplissage
+          // (vCenter) : on surveille 60 s et on remplit de nouveau un formulaire vidé, jusqu'à ce que l'utilisateur tape ou clique
           var userDone = false, touched = false, pending = false;
           ['keydown', 'mousedown', 'pointerdown', 'touchstart'].forEach(function (t) {
             document.addEventListener(t, function (e) { if (e.isTrusted) { touched = true; } }, true);
@@ -83,9 +83,9 @@ internal sealed class WebCredentialFiller
           });
           obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'type'] });
           timer = setInterval(function () { if (tryFill()) { stop(); } }, 500);
-          // les 10 s ne courent qu'une fois la page affichée (onglet ouvert en arrière-plan ou vue encore à 0×0)
+          // les 60 s ne courent qu'une fois la page affichée (onglet ouvert en arrière-plan ou vue encore à 0×0)
           var armed = false;
-          function arm() { if (!armed && shown()) { armed = true; setTimeout(stop, 10000); } }
+          function arm() { if (!armed && shown()) { armed = true; setTimeout(stop, 60000); } }
           arm();
           document.addEventListener('visibilitychange', arm);
           window.addEventListener('resize', arm);
