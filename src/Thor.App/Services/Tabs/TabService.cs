@@ -351,7 +351,8 @@ public sealed class TabService : ITabService
         _probing = true;
         try
         {
-            tab.Latency = await probe.MeasureAsync(resolved.Host, resolved.Port);
+            // SSH : jamais de connexion TCP de mesure, les routeurs journalisent chaque ouverture (toutes les 10 s)
+            tab.Latency = await probe.MeasureAsync(resolved.Host, resolved.Port, allowTcp: resolved.Protocol != ProtocolKind.Ssh);
         }
         catch (Exception ex)
         {

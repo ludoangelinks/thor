@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.29 — 2026-12-17
+
+- Onglets : la latence affichée est mesurée par ping. Thor n'ouvre plus de connexion TCP de mesure toutes les
+  10 s vers les hôtes SSH (les routeurs Cisco journalisaient « Connection closed by… » à chaque mesure) ;
+  RDP et web reviennent à la mesure TCP si le ping est bloqué.
+
 ## 1.6.28 — 2026-12-17
 
 - SSH : case « Sans keepalive » (Configuration, et section Avancé de l'éditeur) pour ne plus envoyer de paquets
