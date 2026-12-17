@@ -122,6 +122,9 @@
                     <ed:InheritableFieldPresenter Field="{Binding KeepAlive}">
                         <ui:TextBox Text="{Binding KeepAlive.Value}" AutomationProperties.Name="Keepalive en secondes" />
                     </ed:InheritableFieldPresenter>
+                    <CheckBox Content="Sans keepalive" IsChecked="{Binding KeepAliveDisabled}" Margin="110,0,0,4"
+                              ToolTip="N'envoie aucun paquet de maintien de connexion : certains routeurs le supportent mal."
+                              AutomationProperties.Name="Désactiver le keepalive" />
                     <ed:InheritableFieldPresenter Field="{Binding TermType}">
                         <ui:TextBox Text="{Binding TermType.Value}" AutomationProperties.Name="Type de terminal" />
                     </ed:InheritableFieldPresenter>

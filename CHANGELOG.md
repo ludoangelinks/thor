@@ -6,6 +6,11 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.28 — 2026-12-17
+
+- SSH : case « Sans keepalive » (Configuration, et section Avancé de l'éditeur) pour ne plus envoyer de paquets
+  de maintien de connexion aux équipements qui les supportent mal. Décochée, la session reprend la valeur de son dossier.
+
 ## 1.6.27 — 2026-12-14
 
 - SSH : la bannière de connexion envoyée par certains équipements (Cisco) n'ouvre plus une fenêtre vide

@@ -88,6 +88,13 @@ public sealed partial class SessionEditorViewModel : ObservableObject
         SshAuth = Add(new InheritableField<SshAuthMethod>(nameof(s.SshAuthMethod), "Authentification", s.SshAuthMethod));
         KeyPath = Add(new InheritableField<string>(nameof(s.PrivateKeyPath), "Clé privée", s.PrivateKeyPath));
         KeepAlive = Add(new InheritableField<int>(nameof(s.SshKeepAliveSeconds), "Keepalive (s)", s.SshKeepAliveSeconds));
+        KeepAlive.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(InheritableField<int>.Value))
+            {
+                OnPropertyChanged(nameof(KeepAliveDisabled));
+            }
+        };
         TermType = Add(new InheritableField<string>(nameof(s.SshTerminalType), "Type de terminal", s.SshTerminalType));
         RdpResolution = Add(new InheritableField<RdpResolutionMode>(nameof(s.RdpResolutionMode), "Résolution", s.RdpResolutionMode));
         RdpWidth = Add(new InheritableField<int>(nameof(s.RdpWidth), "Largeur", s.RdpWidth));
@@ -189,6 +196,33 @@ public sealed partial class SessionEditorViewModel : ObservableObject
     public InheritableField<SshAuthMethod> SshAuth { get; }
     public InheritableField<string> KeyPath { get; }
     public InheritableField<int> KeepAlive { get; }
+
+    /// <summary>Keepalive SSH à 0 (aucun paquet de maintien) ; décocher revient à l'héritage, ou à la valeur par défaut.</summary>
+    public bool KeepAliveDisabled
+    {
+        get => KeepAlive.Value <= 0;
+        set
+        {
+            if (value == KeepAliveDisabled)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                KeepAlive.Inherit = false;
+                KeepAlive.Value = 0;
+                return;
+            }
+
+            KeepAlive.Inherit = true;
+            if (KeepAlive.Value <= 0)
+            {
+                KeepAlive.Inherit = false;
+                KeepAlive.Value = ConnectionDefaults.SshKeepAliveSeconds;
+            }
+        }
+    }
     public InheritableField<string> TermType { get; }
     public InheritableField<RdpResolutionMode> RdpResolution { get; }
     public InheritableField<int> RdpWidth { get; }

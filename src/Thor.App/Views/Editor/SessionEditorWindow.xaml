@@ -112,6 +112,8 @@
                             <local:InheritableFieldPresenter Field="{Binding KeepAlive}">
                                 <ui:TextBox Text="{Binding KeepAlive.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
+                            <CheckBox Content="Désactiver le keepalive (certains routeurs le supportent mal)" IsChecked="{Binding KeepAliveDisabled}"
+                                      Margin="0,0,0,8" AutomationProperties.Name="Désactiver le keepalive" />
                             <local:InheritableFieldPresenter Field="{Binding TermType}">
                                 <ui:TextBox Text="{Binding TermType.Value, UpdateSourceTrigger=PropertyChanged}" />
                             </local:InheritableFieldPresenter>
