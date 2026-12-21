@@ -6,6 +6,12 @@ Pour partager une version : écrire la section ci-dessous, puis `.\build.ps1 -Bu
 (`-Bump patch` pour un correctif, `-Bump major` pour une rupture). Le script publie la release GitHub (tag `vX.Y.Z`,
 exe, notes de cette section) et les utilisateurs reçoivent la mise à jour automatiquement.
 
+## 1.6.30 — 2026-12-21
+
+- Diagnostic des gels : le journal note désormais une interface qui ne répond plus (plus de 10 s), une fenêtre
+  principale bloquée par une boîte modale (plus de 60 s, avec la liste des fenêtres ouvertes), la veille et le
+  verrouillage de Windows, ainsi que chaque connexion et déconnexion RDP avec son code.
+
 ## 1.6.29 — 2026-12-17
 
 - Onglets : la latence affichée est mesurée par ping. Thor n'ouvre plus de connexion TCP de mesure toutes les

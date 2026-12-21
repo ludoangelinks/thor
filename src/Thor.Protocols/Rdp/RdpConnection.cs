@@ -30,7 +30,11 @@ public sealed class RdpConnection : IRdpConnection
         Session = context.Session;
         _rdp = new AxMsRdpClient9NotSafeForScripting { Dock = DockStyle.Fill };
         _rdp.OnConnected += (_, _) => HandleConnected();
-        _rdp.OnLoginComplete += (_, _) => _loginComplete = true;
+        _rdp.OnLoginComplete += (_, _) =>
+        {
+            _loginComplete = true;
+            AppLog.Info($"RDP connecté ({Session.Name})");
+        };
         _rdp.OnDisconnected += (_, e) => HandleDisconnected(e.discReason);
         _rdp.OnFatalError += (_, e) => LastDisconnectReason = $"Erreur fatale du client RDP (code {e.errorCode}).";
         _rdp.OnRequestGoFullScreen += (_, _) => SetFullScreen(true);
@@ -303,6 +307,7 @@ public sealed class RdpConnection : IRdpConnection
 
         var text = RdpDisconnectReasons.Describe(reason, system, RdpGatewayOptions.IsGatewayActive(Session));
         LastDisconnectReason = text;
+        AppLog.Info($"RDP déconnecté ({Session.Name}) : code {reason}{(_disconnectRequested ? ", demandé par Thor" : string.Empty)} — {text}");
         if (State == ConnectionState.Connecting && !_disconnectRequested && RdpDisconnectReasons.IsAuthenticationFailure(reason))
         {
             _connectTcs?.TrySetException(new RdpAuthenticationFailedException(text));

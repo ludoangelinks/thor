@@ -17,6 +17,7 @@ public partial class App : Application
         AppLog.Initialize(AppPaths.LogsDirectory);
         AppLog.Info("Démarrage de Thor " + AppVersion.Display);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
+        Diagnostics.UiHangWatchdog.Start(Dispatcher);
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             AppLog.Error("Exception de tâche non observée", args.Exception);
